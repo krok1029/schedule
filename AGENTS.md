@@ -17,13 +17,13 @@
 
 - 正式拆票依使用者指定採 `grill-with-docs`（結合 `grilling` 與 `domain-modeling`）→ `to-spec` → `to-tickets`。先讀各技能，不以手寫模板代替流程。
 - 第一批先完整處理 M0／M0.5；M0／M0.5 的六份 spec 與 23 張票已確認並發布，執行前讀 GitHub 正文／comments；其餘 milestone 仍為概略草稿。不重問已定案事項。
-- GitHub repo：`https://github.com/krok1029/schedule`，公開；tracker／labels 的一次性技能設定已確認；六份父 spec 已發布為 GitHub #1～#6；23 張 tickets 已發布，來源見 docs/tasks/m0-m05-proposal/README.md，目前無 ticket PR。
+- GitHub repo：`https://github.com/krok1029/schedule`，公開；tracker／labels 的一次性技能設定已確認；六份父 spec 已發布為 GitHub #1～#6；23 張 tickets 已發布，來源見 docs/tasks/m0-m05-proposal/README.md。已合併的 ticket PR 見 GitHub 紀錄。
 
 ## 交付結構
 
 - 依 [Milestone → Spec → Ticket／Issue → PR](docs/delivery-workflow.md)工作；一票一 issue、一分支、一個交付 PR。
 - Ready 前需 spec／AC、真實 issue、已合併依賴與獨立驗收；一批只做一張票。
-- PR 關聯對應 issue，附當前版本驗證；Verified 不等於 Done，合併並整合後驗證通過才 Done。spec／milestone 另需整體驗收。
+- 功能、必要文件與當前版本驗證在同一 PR 完成，PR 關聯對應 issue；審查通過後由使用者決定合併，合併時關閉 ticket 並標 Done。合併後問題另行追蹤，不額外開文件 PR 或固定重跑整套驗證；spec／milestone 另需整體驗收。
 - repo 確認後依既定範圍建立 issue、push 分支與開 PR；不自動合併／發布。未確認 repo 時保留本機草稿，不虛構遠端成果。
 
 ## 必須遵守
