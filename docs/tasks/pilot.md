@@ -10,4 +10,4 @@
 - [TKT-022：時段結束後顯示待補記而非零分鐘](https://github.com/krok1029/schedule/issues/28)
 - [TKT-023：手動補記狀態與實際分鐘並安全修改](https://github.com/krok1029/schedule/issues/29)
 
-完整依賴與其他環境／驗證前置見 [ticket 索引](m0-m05-proposal/README.md)。每票獨立 PR，合併並驗證後才 Done，最後仍需 spec 整體使用情境驗收。
+完整依賴與其他環境／驗證前置見 [ticket 索引](m0-m05-proposal/README.md)。每票在同一 PR 交付功能、必要文件與當前版本驗證，審查後由使用者合併並關閉 ticket；最後仍需 spec 整體使用情境驗收。

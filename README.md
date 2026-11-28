@@ -6,7 +6,7 @@
 
 ## 目前狀態
 
-- 更新日期：2026-09-27。
+- 更新日期：2026-11-28。
 - 階段：M0／M0.5 前置建置。已建立網頁開發骨架與本機檢查入口，產品功能尚未實作。
 - 需求來源：專案「課表」先前的功能討論，以及本次 milestones 與 loop engineering 討論。
 - 完整功能願景已整理；版本檢查點與執行方向已接受；精確套件版本與交付日期依驗證結果決定。
@@ -71,4 +71,4 @@ pnpm dev
 - Docker 啟動後，`pnpm db:start`／`pnpm db:stop`：啟停本機 Supabase；停止會保留本機資料。
 - `pnpm budget:record <snapshot.json>`：記錄可信來源用量快照，格式與限制見[預算文件](docs/agent-budget.md)。
 
-歷史建置紀錄見 [SETUP-001](docs/tasks/SETUP-001.md)；當前基線的乾淨安裝、品質檢查與剩餘限制見 [TKT-001 驗證紀錄](docs/verification/TKT-001-baseline.md)。先完成 [#7](https://github.com/krok1029/schedule/issues/7) 的 PR 審查與合併後驗證，再依已發布 tickets 的依賴補齊網頁、手機與資料權限驗證。
+歷史建置紀錄見 [SETUP-001](docs/tasks/SETUP-001.md)；基線與網頁入口的檢查分別見 [TKT-001](docs/verification/TKT-001-baseline.md) 和 [TKT-002](docs/verification/TKT-002-web-quality.md) 驗證紀錄。#7 與 #8 的 PR 已合併；接下來依已發布 tickets 驗證手機與資料權限。
