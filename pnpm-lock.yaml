@@ -32,9 +32,9 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@schedule/contracts':
+      '@schedule/shared-input':
         specifier: workspace:*
-        version: link:../../packages/contracts
+        version: link:../../packages/shared-input
       expo:
         specifier: ~58.1.0
         version: 58.1.0(@babel/core@7.29.16)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@7.0.2)
@@ -57,9 +57,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@schedule/contracts':
+      '@schedule/shared-input':
         specifier: workspace:*
-        version: link:../../packages/contracts
+        version: link:../../packages/shared-input
       '@supabase/supabase-js':
         specifier: 2.117.2
         version: 2.117.2
@@ -92,7 +92,7 @@ importers:
         specifier: 4.3.3
         version: 4.3.3
 
-  packages/contracts:
+  packages/shared-input:
     dependencies:
       zod:
         specifier: 4.6.5
