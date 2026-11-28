@@ -7,7 +7,7 @@
     "start": "expo start",
     "typecheck": "tsc --noEmit",
     "bundle:android": "expo export:embed --platform android --dev false --entry-file index.ts --bundle-output ../../.temp/mobile/index.android.bundle --assets-dest ../../.temp/mobile/assets",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "ios": "expo start --ios",
     "web": "expo start --web"
   },
