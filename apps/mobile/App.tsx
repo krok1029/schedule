@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView, StyleSheet, Text, TextInput, View } from "react-native";
-import { validatePreviewName } from "@schedule/contracts";
+import { validatePreviewName } from "@schedule/shared-input";
 
 export default function App() {
   const [name, setName] = useState("");
