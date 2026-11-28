@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { validatePreviewName } from "@schedule/contracts";
+import { validatePreviewName } from "@schedule/shared-input";
 
 export function App() {
   const [name, setName] = useState("");
