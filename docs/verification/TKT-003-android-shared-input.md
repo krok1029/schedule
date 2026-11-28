@@ -18,6 +18,6 @@
 
 使用者在 Mac 的 Android Studio 模擬器 `Medium_Phone_API_36.0:5554` 實際啟動 App，提供畫面及主控台輸出。截圖顯示 Schedule 的輸入預覽，輸入「英文wqe」後顯示「有效：英文wqe」；主控台顯示 React Native Fabric 啟動，沒有提供失敗或崩潰資訊。原生 `react-native` 的 `SafeAreaView` 發出棄用警告，因此本 PR 改用 Expo SDK 58 建議的 `react-native-safe-area-context`，並於根元件加入 `SafeAreaProvider`。
 
-上述畫面驗證發生在修正警告之前；新依賴及警告消除仍待在同一模擬器重新建置確認。空白與超過 80 字的錯誤畫面、網頁與 Android 的同輸入結果比較也仍待實際操作；本票保持開啟。
+使用者亦回報已在模擬器實際測試全空白與超過 80 字的輸入，錯誤畫面正常；此項依操作回報記錄，未附兩張錯誤畫面的截圖。網頁與 Android 引用同一驗證函式，31 個測試及兩端建置已通過。上述模擬器操作發生在修正棄用警告之前；新依賴及警告消除仍待在同一模擬器重新建置確認，本票在此之前保持開啟。
 
 此執行環境沒有 Android SDK、`adb` 或模擬器。裝置驗收未完成前，本票 PR 維持 Draft，不關閉 #9，也不宣稱通知、Widget 或健康資料已通過真機驗證。
