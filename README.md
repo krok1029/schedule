@@ -64,7 +64,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-網頁開發入口為 http://127.0.0.1:5173/（若埠已使用，以啟動訊息為準）。目前是靜態起始畫面，尚無登入或課表功能。
+網頁開發入口為 http://127.0.0.1:5173/（若埠已使用，以啟動訊息為準）。目前是起始畫面與不保存資料的輸入規則預覽，尚無登入或課表功能。
+
+網頁與 `apps/mobile` 均有不保存資料的共用輸入規則預覽，引用 `packages/contracts` 的同一個 Zod 規則。手機使用 Expo／Metro：在具備 Android SDK 與模擬器或裝置的環境，執行 `pnpm --filter @schedule/mobile android`；純 JavaScript bundle 可用 `pnpm bundle:android` 驗證，不能代替實際安裝與開啟 Android App。首次 Android 建置與畫面驗收見 TKT-003。
 
 - `pnpm check`：行數、格式、lint、型別、測試、建置。
 - `pnpm format`：格式化應用與工具設定。
