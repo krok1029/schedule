@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Schedule",
+    "slug": "schedule",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.krok1029.schedule",
+      "predictiveBackGestureEnabled": false
+    }
+  }
+}
