@@ -12,6 +12,12 @@
 
 此分支使用 Expo SDK 58.1.0、React Native 0.88.1、React 19.3.0；`pnpm install` 成功。`pnpm check` 退出碼 0：12 個受管程式檔未超過 600 行、格式／lint／網頁及手機型別檢查通過、4 個測試檔共 31 個測試通過、Vite 網頁建置成功、Metro Android bundle 成功（690 modules）。有效輸入 `  英文學習  ` 產生 `有效：英文學習`，空白及 81 字輸入產生同一錯誤訊息；兩端都呼叫同一 `validatePreviewName`，沒有複製規則。
 
-`expo install --check` 線上查詢因 HTTP Proxy 逾時失敗；離線模式雖回報依賴已更新，但其自述結果不可靠，因此不視為完整 Expo 版本相容性驗證。手機 Android 安裝及畫面操作仍需記錄模擬器或裝置、系統版本與可觀察結果；bundle 成功不等於原生畫面驗收。
+`expo install --check` 線上查詢因 HTTP Proxy 逾時失敗；離線模式雖回報依賴已更新，但其自述結果不可靠，因此不視為完整 Expo 版本相容性驗證。後續已取得使用者的 Android 模擬器畫面證據，詳見下文；bundle 成功本身不等於原生畫面驗收。
+
+## 使用者模擬器實測（2026-11-28）
+
+使用者在 Mac 的 Android Studio 模擬器 `Medium_Phone_API_36.0:5554` 實際啟動 App，提供畫面及主控台輸出。截圖顯示 Schedule 的輸入預覽，輸入「英文wqe」後顯示「有效：英文wqe」；主控台顯示 React Native Fabric 啟動，沒有提供失敗或崩潰資訊。原生 `react-native` 的 `SafeAreaView` 發出棄用警告，因此本 PR 改用 Expo SDK 58 建議的 `react-native-safe-area-context`，並於根元件加入 `SafeAreaProvider`。
+
+上述畫面驗證發生在修正警告之前；新依賴及警告消除仍待在同一模擬器重新建置確認。空白與超過 80 字的錯誤畫面、網頁與 Android 的同輸入結果比較也仍待實際操作；本票保持開啟。
 
 此執行環境沒有 Android SDK、`adb` 或模擬器。裝置驗收未完成前，本票 PR 維持 Draft，不關閉 #9，也不宣稱通知、Widget 或健康資料已通過真機驗證。
