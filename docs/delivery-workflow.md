@@ -1,6 +1,6 @@
 # Milestone → Spec → Ticket／Issue → PR
 
-狀態：已採用，2026-09-27。依使用者最新指示更新交付方式；適用產品、基礎設施、修正與文件票。
+狀態：已採用，2026-11-28 更新交付方式；適用產品、基礎設施、修正與文件票。
 
 ## 層級與責任
 
@@ -8,12 +8,14 @@
 |---|---|---|
 | Milestone | 一個可交付階段，由多份 spec 組成 | 納入此階段的 spec 全部驗收，加上 milestone 的整體使用情境通過 |
 | Spec | 一組內聚能力的行為契約，含目的、規則、邊界與整體驗收 | 子 ticket 全部 Done，跨票整合情境驗證通過 |
-| Ticket／Issue | spec 下的一個可獨立驗證、可單獨合併的交付單位 | 自己的 PR 合併到目標版本，當前版本驗收與整合後檢查通過 |
+| Ticket／Issue | spec 下的一個可獨立驗證、可單獨合併的交付單位 | 功能、必要文件與當前版本驗收隨同一 PR 完成交付；PR 合併後關閉 |
 | PR | 交付單一 ticket 的變更與證據 | 關聯對應 issue，完成審查與驗證；合併由使用者決定 |
 
 每份 spec 展開成多張 ticket。每張 ticket 只有一份主要 spec、一個對應 issue、一條工作分支與一個交付 PR；一張 ticket 可包含多次 commit，修正審查意見直接更新同一 PR。若 PR 被關閉而未合併，替代 PR 必須保留連結與原因，同時只能有一個有效交付 PR。
 
-產品 spec 的正文放 `docs/specs/`；milestone/spec 索引見 [specs/README](specs/README.md)。初期以 GitHub 作為 issue／PR 平台範本，repo 為 [krok1029/schedule](https://github.com/krok1029/schedule)，已依使用者指示建立為公開；六份 spec 與 23 張 tickets 已發布，目前無 ticket PR。
+實作時同步更新該功能必要的使用說明、規則或驗證紀錄；驗收證據寫在同一 PR。合併後不為補寫驗證紀錄另開 PR，也不以重跑整套檢查作為 ticket 關閉的固定關卡。若合併後發現實際整合問題，記錄並另行修正；spec 與 milestone 仍依各自的整體驗收判定。
+
+產品 spec 的正文放 `docs/specs/`；milestone/spec 索引見 [specs/README](specs/README.md)。repo 為 [krok1029/schedule](https://github.com/krok1029/schedule)，已依使用者指示建立為公開；六份 spec 與 23 張 tickets 已發布，ticket PR 進度以 GitHub 為準。
 
 ## 如何切出獨立 ticket
 
@@ -42,7 +44,7 @@ PR 不使用關閉關鍵字指向整份 spec 的追蹤 issue，也不順帶關�
 2. 建立真實 ticket issue，填 milestone、spec、依賴、修改範圍、驗證方式與預算。依賴已合併、未決事項清空才標 Ready。
 3. 一次選一張 Ready issue，建立獨立分支，依 loop 實作、驗證、修正並保留 checkpoint。
 4. 每張票個別開 PR，附 issue 關聯與證據；仍在實作或待驗證的 PR 保持 Draft，完整後才進 In Review。
-5. 審查通過且當前版本驗證通過為 Verified／待合併；使用者決定合併。合併後檢查通過才把 ticket 標 Done；若失敗，記錄阻礙並重開追蹤，不能只憑 issue 自動關閉算完成。
+5. 功能、必要文件、當前版本驗證及審查均完成後為 Verified／待合併；使用者決定合併。同一 PR 合併時關閉 ticket 並標 Done。若事後發現整合問題，另行追蹤修正，不為關閉 ticket 再開文件 PR。
 6. spec 子票全 Done 後做整體 AC 驗收；milestone 另做跨 spec 的交付驗收。取消或延後票需明確調整範圍，不能悄悄移除驗收要求。
 
 SOLID、來源檔 600 行上限、免費服務、每批一票、最多三次有依據修正、60 分鐘與週預算 30%／28 個百分點停止門檻全部沿用。
@@ -51,7 +53,7 @@ SOLID、來源檔 600 行上限、免費服務、每批一票、最多三次有�
 
 本次指示確立「每票建立 issue 並個別發 PR」的交付方式。確認 repo 與存取環境後，已定案票的 issue 建立、任務分支 push、對應 PR 建立可依此執行，不逐票重問同樣的流程授權；不因此自動合併、發布、建立付費服務或啟動無人值守排程。遠端 repo 的建立／可見性仍需具體目的地，不能自行猜測。
 
-2026-10-10 接軌核對：既有文件與骨架已依使用者指示分成 5 個 commit 並推送到 `main`，基線為 `0dd6f601c40dd590c83de943334d9baf9bb3e79f`。六份 spec 與 23 張 tickets 已發布，但基線尚未完成正式 ticket 驗收。既有 SETUP-001 不能追稱已走過 issue／PR。依 [TKT-001／#7](https://github.com/krok1029/schedule/issues/7) 從既有基線另開分支與獨立 PR，盤點既有檔案、排除密鑰與本機產物，交付乾淨安裝、品質檢查證據及必要修正；審查涵蓋既有骨架。保留現有歷史，不重建空基線或 force push。使用者合併且整合後驗證通過才 Done，下游依賴維持不變。
+2026-10-10 接軌核對（歷史）：既有文件與骨架已推送到 `main`，基線為 `0dd6f601c40dd590c83de943334d9baf9bb3e79f`。既有 SETUP-001 不追稱已走過 issue／PR。後續 [TKT-001／#7](https://github.com/krok1029/schedule/issues/7) 已透過 PR #31 交付並合併；TKT-002／#8 已透過 PR #32 交付並合併。
 
 ## 使用技能產生規格與票（後續指示，優先於前述手動草稿）
 
