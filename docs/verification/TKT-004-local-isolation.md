@@ -1,0 +1,25 @@
+# TKT-004：本機雙使用者資料隔離
+
+來源：[GitHub #10](https://github.com/krok1029/schedule/issues/10)，父 spec #4。
+
+## 驗證範圍
+
+- migration 建立獨立的 `public.isolation_probe` 表，連結 `auth.users`，四種操作各有 RLS policy；一般使用者只能讀寫自己的紀錄。
+- `pnpm db:verify-isolation` 從本機 Supabase CLI 讀取 URL 與金鑰，不記入檔案或輸出；明確拒絕非 loopback URL。管理金鑰僅建立與清理兩個測試帳號，讀寫斷言都使用各自登入的一般使用者 session。
+- 兩名使用者均可建立、讀取自己的紀錄；雙向跨帳號 SELECT／UPDATE／DELETE 都不可取得資料，跨帳號 INSERT 被拒絕；可更新與刪除自己的紀錄，重登後仍可讀到保存結果。
+- 每次以隨機帳號測試，結束時刪除帳號，外鍵連帶清理紀錄；可連跑兩次核對無跨案例殘留。驗證表不供正式產品功能使用。
+
+## 目前結果
+
+本執行環境沒有 Docker、Podman 或 PostgreSQL，因此無法在此啟動本機 Supabase，也不能宣稱 RLS 整合驗證已通過。待具 Docker 的環境，在專案根目錄執行以下命令並記錄結果：
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:start
+pnpm exec supabase migration up
+pnpm db:verify-isolation
+pnpm db:verify-isolation
+pnpm db:stop
+```
+
+若此機器已有其他本機 Supabase 專案使用同一組埠，先停掉該專案，避免對錯誤的本機資料庫執行遷移。`db:stop` 保留資料，不執行 `db reset`。本票在 migration 套用、兩次雙帳號實測及啟停行為核對前維持 Draft；不關閉 #10。
