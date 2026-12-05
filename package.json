@@ -18,9 +18,11 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
+    "db:verify-isolation": "node scripts/verify-local-isolation.mjs",
     "budget:record": "node scripts/record-budget.mjs"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "2.117.2",
     "@types/node": "24.19.0",
     "oxfmt": "0.70.0",
     "oxlint": "1.85.0",
