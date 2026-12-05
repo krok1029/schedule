@@ -20,6 +20,7 @@
     "db:status": "supabase status",
     "db:verify-isolation": "node scripts/verify-local-isolation.mjs",
     "db:verify-retention": "node scripts/verify-local-retention.mjs",
+    "web:verify-preview": "node scripts/verify-web-preview.mjs",
     "budget:record": "node scripts/record-budget.mjs"
   },
   "devDependencies": {
