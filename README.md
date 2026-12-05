@@ -71,6 +71,7 @@ pnpm dev
 - `pnpm check`：行數、格式、lint、型別、測試、建置。
 - `pnpm format`：格式化應用與工具設定。
 - Docker 啟動後，`pnpm db:start`／`pnpm db:stop`：啟停本機 Supabase；停止會保留本機資料。
+- 本機資料隔離驗證：`pnpm db:start` → `pnpm exec supabase migration up` → `pnpm db:verify-isolation`。只對本機端點執行，使用兩個暫時帳號測試 `isolation_probe`，結束時刪除帳號並由外鍵連帶清除資料；重跑同一命令可核對沒有跨案例殘留。`db:stop` 保留本機資料，毋須以 `db reset` 清除既有資料。
 - `pnpm budget:record <snapshot.json>`：記錄可信來源用量快照，格式與限制見[預算文件](docs/agent-budget.md)。
 
 歷史建置紀錄見 [SETUP-001](docs/tasks/SETUP-001.md)；基線與網頁入口的檢查分別見 [TKT-001](docs/verification/TKT-001-baseline.md) 和 [TKT-002](docs/verification/TKT-002-web-quality.md) 驗證紀錄。#7 與 #8 的 PR 已合併；接下來依已發布 tickets 驗證手機與資料權限。
