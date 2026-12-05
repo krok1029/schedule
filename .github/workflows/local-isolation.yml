@@ -22,5 +22,6 @@ jobs:
       - run: pnpm exec supabase migration up
       - run: pnpm db:verify-isolation
       - run: pnpm db:verify-isolation
+      - run: pnpm db:verify-retention
       - if: always()
         run: pnpm db:stop
