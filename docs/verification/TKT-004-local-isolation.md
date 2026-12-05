@@ -25,3 +25,7 @@ pnpm db:stop
 ```
 
 若 Mac 已有其他本機 Supabase 專案使用同一組埠，先停掉該專案，避免對錯誤的本機資料庫執行遷移。Mac 的 `db:stop` 保留資料，不執行 `db reset`。CI runner 每次都是全新環境，無須借用 Mac，也不需要 Supabase 正式環境金鑰。CI 已驗證啟停流程與資料隔離；Mac 本機操作可額外核對，非合併前置條件。
+
+## 父 Spec #4 的資料保留複驗
+
+前述隔離測試會在停機前清理帳號，因此原有 CI 無法證明停機後同一筆資料仍在。後續新增 `pnpm db:verify-retention`：以普通帳號寫入一筆暫時資料，停機後重啟本機 Supabase，用同一帳號重新登入並讀回相同 ID 與值，最後清理帳號與資料。GitHub Actions 在隔離測試後執行此命令；只有 CI 實際通過，才算完成父 spec 的資料保留驗收。
