@@ -29,3 +29,5 @@ pnpm db:stop
 ## 父 Spec #4 的資料保留複驗
 
 前述隔離測試會在停機前清理帳號，因此原有 CI 無法證明停機後同一筆資料仍在。後續新增 `pnpm db:verify-retention`：以普通帳號寫入一筆暫時資料，停機後重啟本機 Supabase，用同一帳號重新登入並讀回相同 ID 與值，最後清理帳號與資料。[PR #37 的 GitHub Actions](https://github.com/krok1029/schedule/actions/runs/47494551109) 已通過隔離測試兩次、資料保留及清理；測試帳號不使用正式產品資料。
+
+同一 PR 另加入 `pnpm web:verify-preview`，在 GitHub Actions 的 Chrome 實際載入網頁並輸入有效值、全空白與 81 字，核對畫面顯示結果。實測結果以該 PR 的 CI 為準。
