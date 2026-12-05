@@ -11,7 +11,9 @@
 
 ## 目前結果
 
-本執行環境沒有 Docker、Podman 或 PostgreSQL，因此無法在此啟動本機 Supabase，也不能宣稱 RLS 整合驗證已通過。待具 Docker 的環境，在專案根目錄執行以下命令並記錄結果：
+此 PR 的 GitHub Actions 在獨立的 Linux runner 上啟動 Supabase、套用 migration、連跑兩次隔離測試，最後停止容器；PR 檢查通過後才記錄為整合驗證成功。撰寫此 PR 使用的遠端工作環境沒有 Docker／Podman，與開發者 Mac 已安裝的工具無關。
+
+開發者亦可在自己的 Mac 啟動 Docker，於專案根目錄執行相同流程，核對本機啟停與保留資料：
 
 ```sh
 pnpm install --frozen-lockfile
@@ -22,4 +24,4 @@ pnpm db:verify-isolation
 pnpm db:stop
 ```
 
-若此機器已有其他本機 Supabase 專案使用同一組埠，先停掉該專案，避免對錯誤的本機資料庫執行遷移。`db:stop` 保留資料，不執行 `db reset`。本票在 migration 套用、兩次雙帳號實測及啟停行為核對前維持 Draft；不關閉 #10。
+若 Mac 已有其他本機 Supabase 專案使用同一組埠，先停掉該專案，避免對錯誤的本機資料庫執行遷移。Mac 的 `db:stop` 保留資料，不執行 `db reset`。CI runner 每次都是全新環境，無須借用 Mac，也不需要 Supabase 正式環境金鑰。本票在 CI 實際通過並核對驗證結果前維持 Draft；不關閉 #10。
