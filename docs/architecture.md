@@ -20,7 +20,8 @@ Schedule 採 **TypeScript 客戶端四層架構＋Supabase 託管後端**。四�
 ```mermaid
 flowchart TB
   subgraph Client[瀏覽器：現有 Web]
-    UI[React 畫面] --> Session[AuthSession 與共用規則]
+    UI[React 畫面] --> H[useAuth] --> Session[AuthSession]
+    UI --> T[useTopicList] --> Reader[TopicReader]
     Session --> Adapter[Supabase Auth Adapter]
   end
   subgraph Backend[Supabase 託管後端]
@@ -28,6 +29,7 @@ flowchart TB
     API[Data API：資料讀寫入口] --> DB[(PostgreSQL：約束與 RLS)]
   end
   Adapter --> Auth
+  Reader --> API
   Test[本機／CI 整合測試] --> API
 ```
 
@@ -65,6 +67,15 @@ flowchart BT
 - `.oxlintrc.json` 以原生 `no-restricted-imports` 限制既定路徑的跨層依賴，並禁止產品程式引用 tests；`pnpm lint` 執行這些規則。
 - Lint 依檔案範圍及 import pattern 檢查，不能當作完整相依圖分析或安全沙箱。新增平台、來源副檔名、子入口或搬移目錄時，同步核對規則是否仍涵蓋；循環依賴與責任劃分仍需 review。
 
+## Web 功能的依賴注入
+
+所有功能沿用同一條路徑。組裝入口建立服務，Context 提供服務，功能 Hook 協調操作，元件呈現結果。
+
+1. **組裝**。在 createWebApplication 以建構子或函式注入 Adapter。main.tsx 在 React render 外建立一次，透過 ApplicationProvider 注入。設定無效時直接顯示服務未就緒。
+2. **提供依賴**。[application-context.ts](../apps/web/src/presentation/application-context.ts) 保持 Context 私有，只匯出 Provider 與回傳單一依賴的 Hook。不要公開整包服務，也不要把登入狀態、查詢結果或表單草稿放進服務 Context。
+3. **功能 Hook**。依賴存取 Hook 只供功能 Hook 使用。[useAuth](../apps/web/src/presentation/auth/use-auth.ts) 在 AuthScreen 掛載一次，負責訂閱、啟停與焦點事件。[useTopicList](../apps/web/src/presentation/topics/use-topic-list.ts) 用目前帳號 ID 分隔查詢快取，回傳資料、顯示狀態與重試操作。業務流程與規則留在 Application 和 Domain。
+4. **元件**。功能元件只從功能 Hook 取得操作與遠端資料。Props 傳畫面資料與事件，例如目前帳號 ID，不逐層轉交服務。純展示元件只用 Props。局部輸入可用 React state，無須為每個元件增加 Container。
+
 ## 從實際目錄閱讀程式
 
 ```text
@@ -73,8 +84,12 @@ apps/
     main.tsx                         React、QueryClient 與應用組裝入口
     app/create-web-application.ts    建立 Auth client、Adapter 與 AuthSession
     presentation/
-      App.tsx                        登入服務是否就緒的入口畫面
-      auth/AuthScreen.tsx            表單、狀態訂閱與登入／登出操作
+      App.tsx                        應用入口與服務未就緒畫面
+      application-context.ts         Provider 與單一服務存取 Hook
+      auth/AuthScreen.tsx            登入表單與工作區
+      auth/use-auth.ts               訂閱、登入操作與生命週期
+      topics/TopicList.tsx           清單、空白與失敗畫面
+      topics/use-topic-list.ts       查詢、快取鍵與重試
       auth/auth-message.ts           穩定錯誤代碼轉使用者文案
   mobile/                            Expo 輸入預覽骨架
 packages/
@@ -86,6 +101,7 @@ packages/
     auth-failure.ts                  錯誤代碼與轉換
   infrastructure/src/
     auth/supabase-auth.ts            Supabase SDK 轉接
+    supabase-topics.ts               本人主題讀取
     public-key.ts                    公開 key 辨識
     system-clock.ts                  真實時鐘／排程的 Port 實作
   shared-input/                      手機骨架的舊輸入預覽用途
@@ -100,12 +116,12 @@ tests/                              測試、設定及專用 helper
 
 ## Auth 執行流程
 
-啟動時，[main.tsx](../apps/web/src/main.tsx) 建立 QueryClient，把清除快取的操作交給 [createWebApplication](../apps/web/src/app/create-web-application.ts)。組裝入口建立 Supabase client，將 `supabaseAuth(client)`、`systemClock` 與快取清理注入 AuthSession；連線設定無效時回傳 `auth: null`，畫面顯示服務未就緒。
+啟動時，[main.tsx](../apps/web/src/main.tsx) 建立 QueryClient，把清除快取的操作交給 [createWebApplication](../apps/web/src/app/create-web-application.ts)。組裝入口建立 Supabase client，將 `supabaseAuth(client)`、`systemClock` 與快取清理注入 AuthSession；連線設定無效時回傳 `null`，畫面顯示服務未就緒。
 
 ```mermaid
 sequenceDiagram
   actor U as 使用者
-  participant P as AuthScreen
+  participant P as AuthScreen / useAuth
   participant A as AuthSession
   participant I as Supabase Adapter
   participant S as Supabase Auth
@@ -131,7 +147,7 @@ sequenceDiagram
 - SDK 負責憑證保存與自動更新；Adapter 的 `current()` 取得 session 後會呼叫 `getUser()` 驗證，不憑本機快取直接開放保護畫面。
 - AuthSession 管理 checking／signed-out／signed-in／error。狀態是 readonly discriminated union：signed-in 必有身分，error 必有錯誤代碼。
 - Domain 的 `isIdentityExpired(identity, nowMs)` 只判斷邊界；系統時間與延後執行由注入的 AuthClock 提供。到期、回前景、取得焦點等時機會重新驗證。
-- `getSnapshot`／`subscribe` 提供狀態；Presentation 使用 `useSyncExternalStore` 訂閱。`start()` 回傳清理函式，畫面負責清除訂閱與瀏覽器事件。
+- `getSnapshot`／`subscribe` 提供狀態；Presentation 使用 `useSyncExternalStore` 訂閱。`start()` 回傳清理函式，useAuth 負責清除訂閱與瀏覽器事件。
 - 登出、帳戶切換及重新檢查時清理帳戶快取；過時回應不得恢復舊身分或資料。修改非同步流程時保留 generation／intent 的競態保護。
 - Auth 事件通知為同步 callback，Adapter 不等待呼叫端；需要再呼叫 Auth 時透過 defer 排到 callback 之外。
 - 外部 SDK 型別與原始錯誤在 Infrastructure 轉換成 Identity／AuthFailureCode；Application 定義穩定代碼，Presentation 才轉成中文文案。
@@ -167,7 +183,7 @@ sequenceDiagram
 2. 在 Domain 加入真正需要共用的純模型／規則；沒有純規則就不為操作建立空檔案。
 3. 在 Application 定義保存輸入、結果／錯誤及必要 Port，協調操作；不在用例中建立 SDK client。
 4. 在 Infrastructure 實作 Port，呼叫受 RLS 保護的資料 API 或必要 RPC，把外部型別與錯誤轉為內層契約。
-5. 在 Presentation 製作編輯器、草稿與保存提示，透過 Application 公開介面操作；需要的遠端產品資料快取由 TanStack Query 管理，避免 JSX 散佈 Supabase 查詢。
+5. 在 Presentation 製作編輯器、草稿與保存提示，透過功能 Hook 操作 Application 公開介面；需要的遠端產品資料快取由 TanStack Query 管理，避免 JSX 散佈 Supabase 查詢。
 6. 在 Composition Root 注入具體 Adapter；新平台有自己的組裝入口，不直接搬用 Web 的 DOM／session 假設。
 7. 若新增資料表或交易，加入 migration、RLS／約束與一般帳戶 API 驗證；先驗證權限，不能只測畫面成功儲存。
 8. 測試依下表放進根目錄 tests；同步公開 exports、型別／lint 範圍與本文件中受影響的責任說明。

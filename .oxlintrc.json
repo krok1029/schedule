@@ -1,20 +1,13 @@
 {
   "plugins": ["typescript", "react", "react-hooks"],
-  "categories": {
-    "correctness": "error"
-  },
+  "categories": { "correctness": "error" },
   "rules": {
     "typescript/no-explicit-any": "error",
     "curly": ["error", "all"],
     "eqeqeq": ["error", "always"],
     "prefer-const": "error",
     "react/rules-of-hooks": "error",
-    "typescript/consistent-type-imports": [
-      "error",
-      {
-        "prefer": "type-imports"
-      }
-    ]
+    "typescript/consistent-type-imports": ["error", { "prefer": "type-imports" }]
   },
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"],
   "overrides": [
@@ -154,6 +147,45 @@
                   "@schedule/domain/*"
                 ],
                 "message": "Presentation consumes application Interfaces, not concrete infrastructure."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/presentation/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@schedule/infrastructure",
+                  "@schedule/infrastructure/*",
+                  "@supabase/*",
+                  "**/infrastructure/**",
+                  "**/app/**",
+                  "**/scripts/**",
+                  "**/tests/**",
+                  "react/**",
+                  "react-dom/**",
+                  "@schedule/domain",
+                  "@schedule/domain/*"
+                ],
+                "message": "Presentation consumes application Interfaces, not concrete infrastructure."
+              },
+              {
+                "group": [
+                  "@tanstack/*",
+                  "@schedule/application",
+                  "@schedule/application/*",
+                  "**/application-context",
+                  "**/application-context.*",
+                  "**/application/**"
+                ],
+                "message": "Components use feature Hooks for services and queries."
               }
             ]
           }
