@@ -9,7 +9,7 @@ import { useState } from "react";
 
 import { noteDocument } from "./note-document";
 
-const extensions = [
+export const extensions = [
   Document,
   Paragraph,
   Text,
