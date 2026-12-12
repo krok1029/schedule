@@ -10,7 +10,7 @@ export { inspectTopicName } from "@schedule/domain";
 export type TopicCreator = (
   ownerId: string,
   name: string,
-) => Promise<{ id: string; name: string } | { problem: "duplicate" }>;
+) => Promise<{ id: string; name: string } | { problem: "duplicate"; existingId: string }>;
 export type TopicDetailReader = (
   ownerId: string,
   id: string,
@@ -19,4 +19,4 @@ export type TopicRenamer = (
   ownerId: string,
   topicId: string,
   name: string,
-) => ReturnType<TopicCreator>;
+) => Promise<{ id: string; name: string } | { problem: "duplicate" }>;
