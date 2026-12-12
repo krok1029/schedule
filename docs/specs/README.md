@@ -1,26 +1,26 @@
 # Spec 索引
 
-更新：2026-09-27。每個 milestone 展開成多份 spec；以下是範圍分組草案，不代表都已完成規格正文或可開始實作。近期 M0／M0.5 先詳細化，其餘進入排程前依 [spec 模板](TEMPLATE.md)補正文，再展開多張獨立 ticket。
+更新：2026-12-12。正式已發布 spec 以 GitHub issue 正文為準；本索引的遠期草案須重新核對 #6，不沿用分鐘補記、手機優先或下一步欄位作首批 AC。每個 milestone 展開成多份 spec；以下是範圍分組草案，不代表都已完成規格正文或可開始實作。近期 M0／M0.5 先詳細化，其餘進入排程前依 [spec 模板](TEMPLATE.md)補正文，再展開多張獨立 ticket。
 
 命名中以 M05 表示 M0.5。詳細規則見[交付流程](../delivery-workflow.md)。
 
 | Milestone | Spec ID | 能力 | 規格狀態 |
 |---|---|---|---|
-| M0 | [SPEC-M0-001](SPEC-M0-001.md) | 產品規則與驗收案例 | 已發布父 spec issue；實作待交付 |
-| M0 | [SPEC-M0-002](SPEC-M0-002.md) | Android 通知與 Widget 可行性 | 已發布父 spec issue；實作待交付 |
-| M0 | [SPEC-M0-003](SPEC-M0-003.md) | 健康資料與跨端同步可行性 | 已發布父 spec issue；實作待交付 |
-| M0.5 | [SPEC-M05-001](SPEC-M05-001.md) | 開發環境與品質檢查 | 已發布父 spec issue；實作待交付 |
+| M0 | [SPEC-M0-001](SPEC-M0-001.md) | 產品規則與驗收案例 | #1 已關閉；舊案例僅歷史參考 |
+| M0 | [SPEC-M0-002](SPEC-M0-002.md) | Android 通知與 Widget 可行性 | #2 暫緩 |
+| M0 | [SPEC-M0-003](SPEC-M0-003.md) | 健康資料與跨端同步可行性 | #3 暫緩 |
+| M0.5 | [SPEC-M05-001](SPEC-M05-001.md) | 開發環境與品質檢查 | #4 已關閉 |
 | M0.5 | [SPEC-M05-002](SPEC-M05-002.md) | Issue／PR 開發迴圈與預算 | 已發布父 spec issue；實作待交付 |
-| M0.5 | [SPEC-M05-003](SPEC-M05-003.md) | 核心流程試跑 | 已發布父 spec issue；實作待交付 |
+| M0.5 | [SPEC-M05-003](SPEC-M05-003.md) | 個人週課表、主題頁與待辦 | [#6](https://github.com/krok1029/schedule/issues/6)，首批 #25–#27 待交付 |
 | M1 | SPEC-M1-001 | 登入與資料隔離 | Draft 索引，正文／tickets 待展開 |
-| M1 | SPEC-M1-002 | 項目、標籤、基本筆記與下一步 | Draft 索引，正文／tickets 待展開 |
+| M1 | SPEC-M1-002 | 主題、標籤、基本筆記 | Draft 索引，正文／tickets 待展開 |
 | M1 | SPEC-M1-003 | 跨端同步與衝突處理 | Draft 索引，正文／tickets 待展開 |
 | M1 | SPEC-M1-004 | 基本匯出備份 | Draft 索引，正文／tickets 待展開 |
 | M2 | SPEC-M2-001 | 七天課表與固定時段 | Draft 索引，正文／tickets 待展開 |
 | M2 | SPEC-M2-002 | 當下安排與單日異動 | Draft 索引，正文／tickets 待展開 |
 | M2 | SPEC-M2-003 | 衝突處理與課表版本 | Draft 索引，正文／tickets 待展開 |
 | M3 | SPEC-M3-001 | 主要手機提醒與通知管理 | Draft 索引，正文／tickets 待展開 |
-| M3 | SPEC-M3-002 | 執行狀態、手填時間與補記 | Draft 索引，正文／tickets 待展開 |
+| M3 | SPEC-M3-002 | 可選活動狀態 | Draft 索引，正文／tickets 待展開 |
 | M4 | SPEC-M4-001 | 獨立／項目待辦與提醒 | Draft 索引，正文／tickets 待展開 |
 | M4 | SPEC-M4-002 | 週期待辦與逾期實例 | Draft 索引，正文／tickets 待展開 |
 | M4 | SPEC-M4-003 | 跨項目列表與收件匣 | Draft 索引，正文／tickets 待展開 |
