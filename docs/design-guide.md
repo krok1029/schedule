@@ -32,7 +32,7 @@ Oxfmt 版本依 package.json／lockfile 鎖定。根目錄 `.oxfmtrc.json` 明�
 
 其他格式選項目前沿用 Oxfmt 0.70.0 預設，不因開啟排序就視為已逐項確認；新增調整須明列。
 
-React 元件檔名使用 PascalCase（如 AuthScreen.tsx）已確認，檔名對齊仍待後續處理。if 必須加大括號並展開多行，已由下方 curly 規則與 Oxfmt 組合執行；不混入元件檔案改名。
+React 元件檔名使用 PascalCase 並與元件名稱對齊（如 App.tsx、AuthScreen.tsx），現有元件檔已完成對齊。main.tsx 是啟動入口，不是元件定義檔；一般工具、Hook 與測試檔不因此一律改為 PascalCase。if 必須加大括號並展開多行，由下方 curly 規則與 Oxfmt 組合執行。
 
 ## Coding style：基礎 lint 規則（已確認並啟用）
 
@@ -77,7 +77,7 @@ tests/
 
 ## 現有架構
 
-目前 Web 入口在 `src/main.tsx`／`src/app.tsx`，Auth 在 `src/auth/`：畫面呼叫 AuthStore，AuthStore 透過 AuthGateway Interface 使用 Supabase Adapter。QueryClient 的清理依賴由 App 組裝。這是已存在的安排，不代表所有功能已依同一規範整理。
+目前 Web 入口在 `src/main.tsx`／`src/App.tsx`，Auth 在 `src/auth/`：畫面呼叫 AuthStore，AuthStore 透過 AuthGateway Interface 使用 Supabase Adapter。QueryClient 的清理依賴由 App 組裝。這是已存在的安排，不代表所有功能已依同一規範整理。
 
 Interface 除型別外，也包含生命週期、輸入限制、錯誤、重試與副作用語意；需要替換行為的位置為 Seam，具體實作為 Adapter。應以小介面集中處理複雜度，避免讓呼叫者知道所有內部細節。
 
