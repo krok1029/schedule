@@ -3,6 +3,7 @@ import {
   createAuthClient,
   supabaseAuth,
   supabaseTopics,
+  supabaseTopicDetail,
   supabaseCreateTopic,
   systemClock,
 } from "@schedule/infrastructure";
@@ -17,6 +18,7 @@ export function createWebApplication(
   }
   return {
     topics: supabaseTopics(client),
+    topicDetail: supabaseTopicDetail(client),
     createTopic: supabaseCreateTopic(client),
     auth: new AuthSession(supabaseAuth(client), clearAccountCache, systemClock),
   };
