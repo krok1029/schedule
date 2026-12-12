@@ -94,6 +94,13 @@ async function verify() {
       assert.deepEqual(result(crossDelete.data, crossDelete.error, "跨帳戶刪除"), []);
     }
 
+    const forgedOwner = await a
+      .from(table)
+      .update({ owner_id: ownerB.id })
+      .eq("id", rowA.id)
+      .select("id");
+    assert.ok(forgedOwner.error, "不應允許將自己的資料改掛別人的帳戶");
+
     const crossInsert = await a.from(table).insert({ owner_id: ownerB.id, value: "unauthorized" });
     assert.ok(crossInsert.error, "不應允許 A 替 B 寫入");
     const ownUpdate = await a

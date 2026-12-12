@@ -23,7 +23,8 @@
     "test:web-auth": "playwright test --config tests/playwright.config.ts",
     "typecheck:tests": "tsc -p tests/tsconfig.json",
     "check:test-layout": "node scripts/check-test-layout.mjs",
-    "typecheck:layers": "pnpm --filter @schedule/domain --filter @schedule/application --filter @schedule/infrastructure typecheck"
+    "typecheck:layers": "pnpm --filter @schedule/domain --filter @schedule/application --filter @schedule/infrastructure typecheck",
+    "db:test-contract": "supabase test db --local tests/integration/supabase/schema.test.sql"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
