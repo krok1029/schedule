@@ -7,7 +7,7 @@
 ## 目前狀態
 
 - 更新日期：2026-12-12（文件同步）。
-- 階段：#1、#4 已關閉，Web 核心功能待實作；最新需求以 [Spec #6](https://github.com/krok1029/schedule/issues/6) 為準。
+- 階段：#1、#4、#5 已關閉；Web 登入入口已實作，主題／課表功能待實作；最新需求以 [Spec #6](https://github.com/krok1029/schedule/issues/6) 為準。
 - 需求來源：專案「課表」先前的功能討論，以及本次 milestones 與 loop engineering 討論。
 - 完整功能願景已整理；版本檢查點與執行方向已接受；精確套件版本與交付日期依驗證結果決定。
 - 採用 loop engineering 的方向已確認；每週 agent 預算為帳戶週上限的 30%；已建立監看式用量帳本；自動執行器與硬性限制尚未建立。
@@ -48,9 +48,7 @@
 
 ## 首批開發順序
 
-1. [#25 主題與基本筆記](https://github.com/krok1029/schedule/issues/25)。
-2. [#26 Web 週課表](https://github.com/krok1029/schedule/issues/26)。
-3. [#27 主題與活動整合](https://github.com/krok1029/schedule/issues/27)。
+依 [Spec #6](https://github.com/krok1029/schedule/issues/6) 已確認順序：#41 登入 → #25 主題清單 → #42 富文字與自動儲存 → #43 垃圾桶 → #44 搜尋與排序 → #45 側欄與偏好 → #26 週課表 → #27 主題活動整合。一票合併後才接續下一張。
 
 手機通知、Widget、健康與獨立跨端驗證暫緩，不阻擋首批；不記錄實際執行分鐘。後續待辦、標籤、紀錄與進階功能按正式 spec 細化。
 
@@ -63,9 +61,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-網頁開發入口為 http://127.0.0.1:5173/（若埠已使用，以啟動訊息為準）。目前是起始畫面與不保存資料的輸入規則預覽，尚無登入或課表功能。
+網頁開發入口為 http://127.0.0.1:5173/（若埠已使用，以啟動訊息為準）。目前提供 Email／密碼登入與受保護工作區入口，主題與課表功能尚未實作。登入設定見下方說明。
 
-網頁與 `apps/mobile` 均有不保存資料的共用輸入規則預覽，引用 `packages/shared-input` 的同一個 Zod 規則；正式業務契約尚未建立。手機使用 Expo／Metro：在具備 Android SDK 與模擬器或裝置的環境，執行 `pnpm --filter @schedule/mobile android`，於本機建置、安裝並啟動 App；純 JavaScript bundle 可用 `pnpm bundle:android` 驗證，不能代替實際安裝與開啟 Android App。首次 Android 建置與畫面驗收見 TKT-003。
+`apps/mobile` 仍有不保存資料的共用輸入規則預覽，引用 `packages/shared-input` 的同一個 Zod 規則；正式業務契約尚未建立。手機使用 Expo／Metro：在具備 Android SDK 與模擬器或裝置的環境，執行 `pnpm --filter @schedule/mobile android`，於本機建置、安裝並啟動 App；純 JavaScript bundle 可用 `pnpm bundle:android` 驗證，不能代替實際安裝與開啟 Android App。首次 Android 建置與畫面驗收見 TKT-003。
 
 - `pnpm check`：行數、格式、lint、型別、測試、建置。
 - `pnpm format`：格式化應用與工具設定。
@@ -74,3 +72,12 @@ pnpm dev
 - `pnpm budget:record <snapshot.json>`：記錄可信來源用量快照，格式與限制見[預算文件](docs/agent-budget.md)。
 
 歷史建置紀錄見 [SETUP-001](docs/tasks/SETUP-001.md)；基線與網頁入口的檢查分別見 [TKT-001](docs/verification/TKT-001-baseline.md) 和 [TKT-002](docs/verification/TKT-002-web-quality.md) 驗證紀錄。#7 與 #8 的 PR 已合併；接下來依已發布 tickets 驗證手機與資料權限。
+
+
+## Web 登入設定
+
+複製 `apps/web/.env.example` 為被 Git 忽略的 `apps/web/.env.local`，填入目標 Supabase URL 及 publishable key（亦支援舊 anon JWT）。前端禁止使用 secret／service_role key；金鑰與帳戶密碼不要提交 Git。未設定時顯示服務未就緒，不開放工作區。
+
+首版僅預建帳號：在 Supabase Dashboard 的 Authentication 設定停用允許新使用者註冊，保留 Email／密碼 provider，再於 Users 手動建立並確認帳號；密碼重設由管理者處理。**本機 config.toml 不會同步雲端設定**，雲端上線前需在目標專案另行核對註冊被拒絕、預建帳號可登入及 RLS 已套用。首版沒有註冊／忘記密碼／OAuth 頁面。
+
+本機 `supabase/config.toml` 已全域禁止公開註冊；修改 Auth 設定後以 `pnpm db:stop`／`pnpm db:start` 保留資料重啟。`pnpm test:web-auth` 自動使用本機 public key 啟動測試頁，建立並清理暫時帳號，以已安裝的 Chrome 驗證登入、session 恢復、登出與錯誤提示。其測試用管理者權限只存在 Node 程序，不進前端。證據見 [TKT-024](docs/verification/TKT-024-web-auth.md)。正式產品資料表須於各自票新增 RLS 測試。
