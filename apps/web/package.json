@@ -12,8 +12,17 @@
     "@schedule/application": "workspace:*",
     "@schedule/infrastructure": "workspace:*",
     "@tanstack/react-query": "5.104.0",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-document": "3.35.2",
+    "@tiptap/extension-paragraph": "3.35.2",
+    "@tiptap/extension-text": "3.35.2",
+    "@tiptap/extension-unique-id": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/react": "3.35.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "4.6.5"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.3",

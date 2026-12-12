@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
+import { TopicNote } from "../notes/TopicNote";
 import { CreateTopicDialog } from "./CreateTopicDialog";
 import { useRenameTopic } from "./use-rename-topic";
 import { useTopicDetail } from "./use-topic-detail";
@@ -169,6 +170,7 @@ export function TopicList({ ownerId }: { ownerId: string }) {
             </div>
           )
         )}
+        {active && <TopicNote key={ownerId + active} ownerId={ownerId} topicId={active} />}
       </div>
     </div>
   );

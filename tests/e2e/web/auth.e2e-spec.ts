@@ -381,3 +381,43 @@ test("count own topics, reveal clipped names and open a duplicate without anothe
       .count,
   ).toBe(count + 1);
 });
+
+test("note paragraphs keep their identity after a failed save, retry and reload", async ({
+  page,
+}) => {
+  const name = "段落測試";
+  expect((await admin.from("topics").insert({ owner_id: userId, name })).error).toBeNull();
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "登入", exact: true }).click();
+  const topic = page.getByRole("button", { name, exact: true });
+  await topic.click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await expect(editor.locator("p")).toHaveAttribute("data-placeholder", "點一下，開始寫筆記…");
+  await editor.click();
+  await page.keyboard.insertText("第一段");
+  await page.keyboard.press("Enter");
+  await page.keyboard.insertText("第二段");
+  const paragraphs = editor.locator("p");
+  await expect(paragraphs).toHaveText(["第一段", "第二段"]);
+  const ids = await paragraphs.evaluateAll((nodes) => nodes.map((node) => node.dataset.id));
+  expect(ids.every(Boolean)).toBe(true);
+  expect(new Set(ids).size).toBe(2);
+  await page.route(
+    "**/rpc/save_topic_note**",
+    (route) => route.fulfill({ status: 403, json: { message: "denied" } }),
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "儲存筆記" }).click();
+  await expect(page.getByText("儲存失敗", { exact: true })).toBeVisible();
+  await expect(page.getByText("已儲存", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "重試儲存" }).click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  await page.reload();
+  await topic.click();
+  await expect(paragraphs).toHaveText(["第一段", "第二段"]);
+  expect(await paragraphs.evaluateAll((nodes) => nodes.map((node) => node.dataset.id))).toEqual(
+    ids,
+  );
+});
