@@ -23,7 +23,9 @@ test.beforeAll(async () => {
   expect(userId).not.toBe("");
 });
 test.afterAll(async () => {
-  if (userId) expect((await admin.auth.admin.deleteUser(userId)).error).toBeNull();
+  if (userId) {
+    expect((await admin.auth.admin.deleteUser(userId)).error).toBeNull();
+  }
 });
 
 test("public signup is disabled in the running Auth service", async ({ request }) => {

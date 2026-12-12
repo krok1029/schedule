@@ -39,7 +39,9 @@ export function isCheckedSource(path) {
 }
 
 export function countLines(text) {
-  if (!text) return 0;
+  if (!text) {
+    return 0;
+  }
   const lines = text.split(/\r\n|\n|\r/);
   return text.endsWith("\n") || text.endsWith("\r") ? lines.length - 1 : lines.length;
 }
@@ -47,7 +49,9 @@ export function countLines(text) {
 export async function collectSources(root) {
   const paths = [];
   for (const entry of await readdir(root, { withFileTypes: true })) {
-    if (entry.isSymbolicLink()) continue;
+    if (entry.isSymbolicLink()) {
+      continue;
+    }
     const path = join(root, entry.name);
     if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) {
       paths.push(...(await collectSources(path)));

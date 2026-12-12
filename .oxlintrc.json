@@ -4,7 +4,10 @@
     "correctness": "error"
   },
   "rules": {
-    "typescript/no-explicit-any": "error"
+    "typescript/no-explicit-any": "error",
+    "curly": ["error", "all"],
+    "eqeqeq": ["error", "always"],
+    "prefer-const": "error"
   },
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
 }

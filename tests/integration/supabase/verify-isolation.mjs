@@ -14,7 +14,9 @@ function client(url, key) {
 }
 
 function result(data, error, label) {
-  if (error) throw new Error(`${label}: ${error.message}`);
+  if (error) {
+    throw new Error(`${label}: ${error.message}`);
+  }
   return data;
 }
 
@@ -117,7 +119,9 @@ async function verify() {
     const cleanupErrors = [];
     for (const user of created) {
       const { error } = await admin.auth.admin.deleteUser(user.id);
-      if (error) cleanupErrors.push(`清理測試使用者失敗 (${user.id}): ${error.message}`);
+      if (error) {
+        cleanupErrors.push(`清理測試使用者失敗 (${user.id}): ${error.message}`);
+      }
     }
     assert.equal(cleanupErrors.length, 0, cleanupErrors.join("; "));
     if (created.length) {

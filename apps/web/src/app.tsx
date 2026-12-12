@@ -16,7 +16,7 @@ export function App() {
     () => (client ? new AuthStore(supabaseAuth(client), () => queryClient.clear()) : null),
     [queryClient],
   );
-  if (!store)
+  if (!store) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
         <h1 className="text-3xl font-semibold">Schedule 暫時無法使用</h1>
@@ -25,5 +25,6 @@ export function App() {
         </p>
       </main>
     );
+  }
   return <AuthScreen store={store} />;
 }

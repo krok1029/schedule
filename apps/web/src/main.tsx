@@ -14,7 +14,9 @@ const queryClient = new QueryClient({
 });
 
 const root = document.getElementById("root");
-if (!root) throw new Error("找不到應用程式容器");
+if (!root) {
+  throw new Error("找不到應用程式容器");
+}
 
 createRoot(root).render(
   <StrictMode>

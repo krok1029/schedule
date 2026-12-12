@@ -9,7 +9,9 @@ export function AuthScreen({ store }: { store: AuthStore }) {
   useEffect(() => store.start(), [store]);
   useEffect(() => {
     const check = () => {
-      if (document.visibilityState === "visible") void store.check();
+      if (document.visibilityState === "visible") {
+        void store.check();
+      }
     };
     window.addEventListener("focus", check);
     document.addEventListener("visibilitychange", check);
