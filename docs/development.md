@@ -45,3 +45,7 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 - 測試優先用隔離本機服務；管理者測試金鑰只存在可信任 Node 程序，不進前端。
 - 正式產品資料表必須在各自功能票建立 RLS／約束與整合測試，現有 isolation_probe 不能替所有未來表背書。
 - Supabase 資料與 Storage 檔案分開備份；實際還原策略在對應交付中驗證，不能把免費服務當成備份。
+
+## Quality CI
+
+Quality workflow 在 pull request／手動觸發時執行 `pnpm check`，與需 Supabase 的整合測試分開。架構 import 限制由 Oxlint 原生規則執行；四層目錄須先由 #60 合併，本 PR 保持 draft 至更新 main 並完成驗證。

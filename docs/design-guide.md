@@ -75,6 +75,12 @@ tests/
 - `pnpm typecheck:tests` 單獨檢查搬離 src 的測試 TypeScript，也納入 `pnpm check`；lint／格式覆蓋整個 tests。
 - 其他 coding style（命名、錯誤、函式與 import 寫法等）仍待逐項確認，本節不表示全部定稿。
 
+## 架構 import 限制與 Quality CI
+
+Oxlint 原生 `no-restricted-imports` 限制 Domain／Application／Infrastructure／Presentation 的依賴方向，且禁止產品程式引用 tests。設定見 `.oxlintrc.json`；不新增自訂掃描器。這是 import 路徑檢查，不能代替後端 RLS 或人工架構審查。
+
+四層目錄由 #60 交付；在其合併前，對應路徑規則尚未覆蓋現有 Auth，因此本變更保持 draft，合併後須更新 main 並重新驗證。Quality workflow 執行 `pnpm check`；不啟動 Supabase，資料庫與 Web Auth E2E 保留於既有整合 workflow。
+
 ## 現有架構
 
 目前 Web 入口在 `src/main.tsx`／`src/App.tsx`，Auth 在 `src/auth/`：畫面呼叫 AuthStore，AuthStore 透過 AuthGateway Interface 使用 Supabase Adapter。QueryClient 的清理依賴由 App 組裝。這是已存在的安排，不代表所有功能已依同一規範整理。
@@ -111,7 +117,7 @@ tests/                       已確認獨立的測試區，細分見上方
 | Web E2E | 真實瀏覽器登入、恢復、登出及錯誤提示 | `pnpm test:web-auth`（Playwright） |
 | 品質與建置 | 行數、格式、lint、型別及產物 | `pnpm check`，包含單元測試 |
 
-目前 RLS 與 Web Auth E2E 共用 `Local data isolation / verify-isolation`；技術可共用 Supabase，名稱卻無法描述完整責任。建議改為 `Integration tests / supabase-integration`，分別標示 RLS 與 Web Auth 步驟；另設 `Quality` 執行 `pnpm check`。這是待確認整理方案，尚未修改 workflow。
+目前 RLS 與 Web Auth E2E 共用 `Local data isolation / verify-isolation`；技術可共用 Supabase，名稱卻無法描述完整責任。建議改為 `Integration tests / supabase-integration`，分別標示 RLS 與 Web Auth 步驟；`Quality` 執行 `pnpm check` 已由 #59 加入；整合 workflow 的更名與 SQL 契約另由 #58 交付，job 名稱保留 verify-isolation。
 
 同 job 共用啟動可節省時間；跨 job 不共享同一本機服務，拆 jobs 往往要各自啟動。未來需要獨立 check 或觸發條件再拆，不為分類而重複昂貴啟動。測試看可觀察行為及失敗模式，不只重述實作；Mock 不得比真實契約寬鬆。
 
