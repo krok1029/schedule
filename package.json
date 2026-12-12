@@ -9,9 +9,9 @@
     "typecheck": "pnpm --filter @schedule/web typecheck",
     "typecheck:mobile": "pnpm --filter @schedule/mobile typecheck",
     "bundle:android": "pnpm --filter @schedule/mobile bundle:android",
-    "lint": "oxlint apps scripts",
-    "format": "oxfmt --write apps scripts package.json pnpm-workspace.yaml tsconfig.base.json vitest.config.ts .oxlintrc.json",
-    "format:check": "oxfmt --check apps scripts package.json pnpm-workspace.yaml tsconfig.base.json vitest.config.ts .oxlintrc.json",
+    "lint": "oxlint apps scripts tests/web playwright.config.ts",
+    "format": "oxfmt --write apps scripts package.json pnpm-workspace.yaml tsconfig.base.json vitest.config.ts .oxlintrc.json tests/web playwright.config.ts",
+    "format:check": "oxfmt --check apps scripts package.json pnpm-workspace.yaml tsconfig.base.json vitest.config.ts .oxlintrc.json tests/web playwright.config.ts",
     "check:lines": "node scripts/check-lines.mjs",
     "test": "vitest run",
     "check": "pnpm check:lines && pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:mobile && pnpm test && pnpm build && pnpm bundle:android",
@@ -19,9 +19,11 @@
     "db:stop": "supabase stop",
     "db:status": "supabase status",
     "db:verify-isolation": "node scripts/verify-local-isolation.mjs",
-    "budget:record": "node scripts/record-budget.mjs"
+    "budget:record": "node scripts/record-budget.mjs",
+    "test:web-auth": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@supabase/supabase-js": "2.117.2",
     "@types/node": "24.19.0",
     "oxfmt": "0.70.0",

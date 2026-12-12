@@ -22,5 +22,6 @@ jobs:
       - run: pnpm exec supabase migration up
       - run: pnpm db:verify-isolation
       - run: pnpm db:verify-isolation
+      - run: pnpm test:web-auth
       - if: always()
         run: pnpm db:stop

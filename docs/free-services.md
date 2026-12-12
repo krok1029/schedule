@@ -15,7 +15,7 @@
 | 用途 | 方案 | 邊界與替代 |
 |---|---|---|
 | 資料庫 | Supabase Free PostgreSQL（已指定） | 依免費配額設計；接受可能暫停，準備匯出／還原 |
-| 登入 | 建議 Supabase Auth Free | 採 Google OAuth，避免把寄信當無限制免費能力；回呼與權限依真機／網頁實測驗證 |
+| 登入 | 建議 Supabase Auth Free | 依 Spec #6 Q18–Q20 採管理者預建帳號的 Email／密碼登入；無公開註冊或忘記密碼寄信流程，其他登入方式延後 |
 | 附件 | 建議 Supabase Storage Free | 圖片在用戶端壓縮、限制單檔與總量；保留獨立附件備份 |
 | 必要伺服器函式 | Supabase Edge Functions 免費額度 | 只做短任務；需先確認時間、記憶體和呼叫上限 |
 | 網頁 | 建議 Cloudflare Pages Free，使用平台網址 | 靜態資源請求免費；建置及其他限制仍要遵守，不默認開啟付費 Workers |
@@ -42,7 +42,7 @@ Cloudflare 的靜態請求與 Functions 計費不同，選型只承諾以免費�
 
 ## 登入、備份與發布不能漏算
 
-**登入寄信**：Supabase 預設 SMTP 僅供有限測試，收件人與速率受限，不能當公開產品的通用寄信服務。建議先以符合需求的 OAuth 登入驗證；若改用信箱連結，需另找確實可用的免費 SMTP 及其限制。[Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+**登入寄信**：Supabase 預設 SMTP 僅供有限測試，收件人與速率受限，不能當公開產品的通用寄信服務。首版依 Spec #6 使用管理者預建 Email／密碼帳號，重設由 Dashboard 處理；若未來改用信箱連結，需另找確實可用的免費 SMTP 及其限制。[Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
 **資料備份**：Free 自行安排匯出與還原。資料庫備份不含 Storage 中實際檔案，需另存附件與對應關係，M9 實際重建驗證。[Supabase 備份](https://supabase.com/docs/guides/platform/backups)
 
