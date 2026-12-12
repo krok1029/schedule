@@ -15,6 +15,18 @@
 
 來源行數由 `pnpm check:lines` 驗證；拆分品質、循環依賴及 SOLID 需人工審查，不能只靠 lint 宣稱完成。測試、格式、型別與建置依[本機開發](development.md)執行。
 
+## Coding style：格式與排序（已確認）
+
+Oxfmt 版本依 package.json／lockfile 鎖定。根目錄 `.oxfmtrc.json` 明確啟用：
+
+- `sortImports: true`：使用 Oxfmt 內建分組及升冪排序；副作用 import 沿用預設不重排。
+- `sortTailwindcss`：啟用 class 排序，Tailwind v4 指向 `apps/web/src/styles.css`，使用專案的實際樣式來源。
+- `pnpm format` 套用，`pnpm format:check` 驗證，設定檔本身也納入格式檢查。
+
+其他格式選項目前沿用 Oxfmt 0.70.0 預設，不因開啟排序就視為已逐項確認；新增調整須明列。
+
+另外已由使用者確認、尚待後續實作對齊：React 元件檔名使用 PascalCase（如 AuthScreen.tsx）；if 一律加大括號並換行，不寫單行 if／單行 block。這兩條不能只靠 Oxfmt 排序設定執行；本次排序修正不默默混入檔案改名或 if 重構。
+
 ## Coding style：測試與一般程式分開（已確認）
 
 所有測試案例、測試執行設定、fixture／helper 與測試專用的資料庫驗證腳本集中於根目錄 `tests/`，不與 `apps/`、`packages/`、`scripts/` 的一般程式並排。
