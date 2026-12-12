@@ -42,17 +42,18 @@ Oxlint 限制 presentation 下的 TSX 直接匯入 Application、application-con
 
 ## Coding style：基礎 lint 規則（已確認並啟用）
 
-在既有 correctness 群組與 typescript/no-explicit-any 之外，`.oxlintrc.json` 明確啟用以下五條 Error：
+在既有 correctness 群組與 typescript/no-explicit-any 之外，`.oxlintrc.json` 明確啟用以下規則，違規時視為錯誤：
 
-| 規則                                 | 設定／要求                                                      |
-| ------------------------------------ | --------------------------------------------------------------- |
-| `curly`                              | `all`，if／else／迴圈等控制敘述一律有大括號；多行排版交給 Oxfmt |
-| `eqeqeq`                             | `always`，使用嚴格相等／不相等比較                              |
-| `prefer-const`                       | 未重新賦值的變數使用 const                                      |
-| `react/rules-of-hooks`               | Hook 必須在合法位置及順序呼叫，與既有 exhaustive-deps 分別檢查  |
-| `typescript/consistent-type-imports` | `prefer: type-imports`，純型別匯入使用 type                     |
+| 規則                                 | 設定／要求                                                       |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `import/newline-after-import`        | 最後一個 import 後恰好空一行，後接註解也適用。匯入排序交給 Oxfmt |
+| `curly`                              | `all`，if／else／迴圈等控制敘述一律有大括號；多行排版交給 Oxfmt  |
+| `eqeqeq`                             | `always`，使用嚴格相等／不相等比較                               |
+| `prefer-const`                       | 未重新賦值的變數使用 const                                       |
+| `react/rules-of-hooks`               | Hook 必須在合法位置及順序呼叫，與既有 exhaustive-deps 分別檢查   |
+| `typescript/consistent-type-imports` | `prefer: type-imports`，純型別匯入使用 type                      |
 
-由 `pnpm lint` 原生執行，並透過 `pnpm check` 驗證；可以安全自動修正的內容使用 Oxlint --fix，再由 Oxfmt 排版。不為這些規則另寫檢查腳本或 Agent 審核程式。既有程式通過這五條規則，測試案例及功能契約保持原樣。
+由 `pnpm lint` 原生執行，並透過 `pnpm check` 驗證；可以安全自動修正的內容使用 Oxlint --fix，再由 Oxfmt 排版。不為這些規則另寫檢查腳本或 Agent 審核程式。
 
 這批不啟用 no-console、禁止 non-null assertion 或 type-aware 模式；其他候選規則須另外確認。是否開啟 plugin 與是否啟用個別規則要分開核對，不能只列 plugin 就宣稱每條都在檢查。
 

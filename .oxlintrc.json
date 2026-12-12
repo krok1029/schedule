@@ -1,7 +1,11 @@
 {
-  "plugins": ["typescript", "react", "react-hooks"],
+  "plugins": ["typescript", "react", "react-hooks", "import"],
   "categories": { "correctness": "error" },
   "rules": {
+    "import/newline-after-import": [
+      "error",
+      { "count": 1, "exactCount": true, "considerComments": true }
+    ],
     "typescript/no-explicit-any": "error",
     "curly": ["error", "all"],
     "eqeqeq": ["error", "always"],

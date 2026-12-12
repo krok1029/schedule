@@ -1,4 +1,5 @@
 import type { AuthFailureCode } from "@schedule/application";
+
 const messages: Record<AuthFailureCode, string> = {
   "invalid-email": "請輸入有效的 Email。",
   "missing-password": "請輸入密碼。",

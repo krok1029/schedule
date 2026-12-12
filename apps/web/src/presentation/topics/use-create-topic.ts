@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTopicCreator } from "../application-context";
 import { messages } from "./topic-message";
 import { detailKey } from "./use-topic-detail";
+
 export function useCreateTopic(ownerId: string, onOpenTopic: (id: string) => void) {
   const create = useTopicCreator();
   const cache = useQueryClient();

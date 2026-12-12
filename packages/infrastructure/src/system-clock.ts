@@ -1,4 +1,5 @@
 import type { AuthClock } from "@schedule/application";
+
 export const systemClock: AuthClock = {
   nowMs: () => Date.now(),
   after(delayMs, callback) {
