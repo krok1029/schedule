@@ -1,0 +1,58 @@
+# 設計指南
+
+本文件集中設計相關規則。**既有底線沿用已確認規範；目錄重整與 CI 規劃仍為待確認提案，尚未實作。** 確認前維持功能開發暫停，不因文件搬移就宣稱已完成架構整理。
+
+## 已確認的底線
+
+- SOLID：職責集中、依實際變化以組合擴充、替代實作遵守契約、小介面、業務邏輯與外部存取分離。不為套模式建立空殼層。
+- 除測試與純樣式檔外，每個來源程式檔最多 600 行，空白與註解計入；601 行必須按責任拆分，不能改名或壓縮排版規避。
+- TypeScript strict；外部未知輸入先驗證。Zod 不能取代資料庫約束、RLS 或原子寫入。
+- React 處理畫面與表單，TanStack Query 管理遠端產品資料；查詢呼叫資料存取 Module，不在 JSX 散佈 Supabase 查詢。
+- Supabase SDK 管理憑證保存與更新；Auth 管理驗證後的存取狀態。登出／帳戶切換清理快取，過時回應不得恢復舊資料。
+- 資料庫 schema／RLS／RPC 由 migration 管理；多表原子操作交給交易／RPC。安全規則不能只在前端驗證。
+- 前端僅公開 key。管理者 key 留在可信任環境，不進任何客戶端或前端 build env。
+- 工具採維護中的相容穩定版本並鎖定；新增依賴要有需求及免費路徑，不因追新擴大範圍。
+
+來源行數由 `pnpm check:lines` 驗證；拆分品質、循環依賴及 SOLID 需人工審查，不能只靠 lint 宣稱完成。測試、格式、型別與建置依[本機開發](development.md)執行。
+
+## 現有架構
+
+目前 Web 入口在 `src/main.tsx`／`src/app.tsx`，Auth 在 `src/auth/`：畫面呼叫 AuthStore，AuthStore 透過 AuthGateway Interface 使用 Supabase Adapter。QueryClient 的清理依賴由 App 組裝。這是已存在的安排，不代表所有功能已依同一規範整理。
+
+Interface 除型別外，也包含生命週期、輸入限制、錯誤、重試與副作用語意；需要替換行為的位置為 Seam，具體實作為 Adapter。應以小介面集中處理複雜度，避免讓呼叫者知道所有內部細節。
+
+## 待確認：目錄與依賴方向
+
+建議按功能組織的模組化 Web 應用：
+
+```text
+apps/web/src/app/             啟動、providers、入口與依賴組裝
+apps/web/src/features/auth/   Auth 畫面、狀態協調與 Adapter
+apps/web/src/features/topics/ 主題能力，依相應票建立
+apps/web/src/shared/          已有跨功能需求的 UI／無業務工具
+packages/                    有實際跨平台需求才抽取的共用 Module
+supabase/migrations/          約束、RLS 與必要 RPC
+scripts/                     開發及本機驗證命令
+tests/web/                   真實瀏覽器跨畫面流程
+```
+
+- App 組裝具體依賴；畫面 → 功能的公開 Interface → 必要協調／資料存取 Adapter → Supabase。
+- 純領域規則不依賴 React、Supabase 或 Node。核心需要替換／測試的時間、儲存、外部存取以明確 Seam 注入。
+- 功能之間不深層 import 彼此內部檔案；shared 不反向依賴功能，產品前端不 import 開發腳本。
+- 先讓功能內聚；真的跨平台共用才抽 packages，不預建空套件。簡單操作不強制穿過多層轉呼叫。
+- 先列現有 Auth 需要對齊的具體差異及測試，再做獨立修正；不以套架構為由整包重寫。
+
+## 測試分工與 CI 提案
+
+| 類型 | 驗證什麼 | 現行命令 |
+|---|---|---|
+| 單元／Module | 輸入、狀態轉移、過期、競態 | `pnpm test`（Vitest） |
+| 資料整合 | 一般帳號及匿名是否受 RLS／約束保護 | `pnpm db:verify-isolation` |
+| Web E2E | 真實瀏覽器登入、恢復、登出及錯誤提示 | `pnpm test:web-auth`（Playwright） |
+| 品質與建置 | 行數、格式、lint、型別及產物 | `pnpm check`，包含單元測試 |
+
+目前 RLS 與 Web Auth E2E 共用 `Local data isolation / verify-isolation`；技術可共用 Supabase，名稱卻無法描述完整責任。建議改為 `Integration tests / supabase-integration`，分別標示 RLS 與 Web Auth 步驟；另設 `Quality` 執行 `pnpm check`。這是待確認整理方案，尚未修改 workflow。
+
+同 job 共用啟動可節省時間；跨 job 不共享同一本機服務，拆 jobs 往往要各自啟動。未來需要獨立 check 或觸發條件再拆，不為分類而重複昂貴啟動。測試看可觀察行為及失敗模式，不只重述實作；Mock 不得比真實契約寬鬆。
+
+重大且有實際取捨的決策放 [ADR](adr/0001-supabase-free-backend.md)；小實作不各開一份設計文件。Commit／PR 規範統一見[開發流程](workflow.md)。

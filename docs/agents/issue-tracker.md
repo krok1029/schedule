@@ -6,7 +6,7 @@ Repo：https://github.com/krok1029/schedule（公開）。
 
 ## 來源與交付
 
-- Milestone 目標沿用 docs/roadmap.md；每個 milestone 對應多份 spec。
+- Milestone 目標及已發布 spec 以 GitHub 為準；從 docs/product.md 找現行來源。每個 milestone 對應多份 spec，封存 roadmap 僅供歷史參考。
 - to-spec 的發布結果是一個 spec issue，使用技能規定的模板。
 - to-tickets 先讓使用者確認粒度與阻擋關係，再按依賴順序發布每張 ticket issue；每張連到父 spec，並歸屬同一 milestone。
 - 已發布的 spec／ticket issue 是正文與追蹤狀態來源；既有本機草稿留來源連結，不雙邊維護。
