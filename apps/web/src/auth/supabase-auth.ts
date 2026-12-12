@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient, type AuthError } from "@supabase/supabase-js";
 import { z } from "zod";
+
 import type { AuthGateway } from "./auth-store";
 import { isPublicKey } from "./public-key";
 

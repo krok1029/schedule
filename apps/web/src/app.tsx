@@ -1,8 +1,9 @@
-import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+
+import { AuthScreen } from "./auth/auth-screen";
 import { AuthStore } from "./auth/auth-store";
 import { createAuthClient, supabaseAuth } from "./auth/supabase-auth";
-import { AuthScreen } from "./auth/auth-screen";
 
 const client = createAuthClient(
   import.meta.env.VITE_SUPABASE_URL,

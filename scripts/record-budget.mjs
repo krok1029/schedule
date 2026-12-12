@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
+
 import { recordObservation } from "./budget-policy.mjs";
 
 const input = process.argv[2];

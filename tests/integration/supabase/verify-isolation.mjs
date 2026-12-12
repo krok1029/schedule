@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { localCredentials } from "../../support/local-supabase.mjs";
 import { randomUUID } from "node:crypto";
+
 import { createClient } from "@supabase/supabase-js";
+
+import { localCredentials } from "../../support/local-supabase.mjs";
 
 const table = "isolation_probe";
 

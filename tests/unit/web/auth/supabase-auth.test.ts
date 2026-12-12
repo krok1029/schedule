@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+
 import { createAuthClient, loginInput } from "../../../../apps/web/src/auth/supabase-auth";
 it("should refuse missing configuration, secret keys and non-HTTPS remote endpoints", () => {
   const jwt = (role: string) => `header.${btoa(JSON.stringify({ role }))}.signature`;

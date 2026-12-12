@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
+
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+
 import { localCredentials } from "../../support/local-supabase.mjs";
 
 const { url, anonKey, adminKey } = localCredentials();

@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+
 import type { AuthStore } from "./auth-store";
 
 export function AuthScreen({ store }: { store: AuthStore }) {

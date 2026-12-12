@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { relative } from "node:path";
+
 import { collectSources, countLines } from "./source-files.mjs";
 
 const root = process.cwd();
