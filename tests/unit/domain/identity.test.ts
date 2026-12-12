@@ -1,5 +1,6 @@
 import { isIdentityExpired } from "@schedule/domain";
 import { expect, it } from "vitest";
+
 it.each([
   [999, false],
   [1000, true],

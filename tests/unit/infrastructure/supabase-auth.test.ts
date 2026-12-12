@@ -1,5 +1,6 @@
 import { createAuthClient } from "@schedule/infrastructure";
 import { expect, it } from "vitest";
+
 it("should refuse missing configuration, secret keys and non-HTTPS remote endpoints", () => {
   const jwt = (role: string) => `header.${btoa(JSON.stringify({ role }))}.signature`;
   for (const key of [

@@ -6,6 +6,7 @@ import {
   type AuthClock,
 } from "@schedule/application";
 import { afterEach, expect, it, vi } from "vitest";
+
 const clock: AuthClock = {
   nowMs: () => Date.now(),
   after(ms, callback) {
