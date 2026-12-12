@@ -38,6 +38,10 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 
 所有測試與其設定集中在根目錄 `tests/`，組織規則見[設計指南](design-guide.md)。`pnpm test` 執行單元與本機 CLI 整合案例；`pnpm check` 不包含需服務的資料庫與瀏覽器整合測試。PR 現行 CI 在 `Local data isolation` job 啟動 Supabase、套用 migration、兩次 RLS 驗證及 Web Auth E2E，最後清理；這個命名與責任劃分待整理，目標安排見[設計指南](design-guide.md)。本次文件整理不變更 CI。
 
+## Quality CI
+
+Quality workflow 在 pull request／手動觸發時執行 `pnpm check`，與需 Supabase 的整合測試分開。架構 import 限制由 Oxlint 原生規則執行，涵蓋已合併的四層 Auth 目錄；分層型別另外由 `pnpm typecheck:layers` 驗證。
+
 ## 成本與資料限制
 
 - 專案服務不付費；不自動升級、購買 credits、切換付費 API 或以新帳戶規避配額。
@@ -46,7 +50,3 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 - 測試優先用隔離本機服務；管理者測試金鑰只存在可信任 Node 程序，不進前端。
 - 正式產品資料表必須在各自功能票建立 RLS／約束與整合測試，現有 isolation_probe 不能替所有未來表背書。
 - Supabase 資料與 Storage 檔案分開備份；實際還原策略在對應交付中驗證，不能把免費服務當成備份。
-
-## Quality CI
-
-Quality workflow 在 pull request／手動觸發時執行 `pnpm check`，與需 Supabase 的整合測試分開。架構 import 限制由 Oxlint 原生規則執行，涵蓋已合併的四層 Auth 目錄；分層型別另外由 `pnpm typecheck:layers` 驗證。
