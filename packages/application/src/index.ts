@@ -5,3 +5,9 @@ export type { AuthGateway, AuthClock, AuthState } from "./auth/ports";
 export type { Identity } from "@schedule/domain";
 
 export type TopicReader = (ownerId: string) => Promise<readonly { id: string; name: string }[]>;
+
+export { inspectTopicName } from "@schedule/domain";
+export type TopicCreator = (
+  ownerId: string,
+  name: string,
+) => Promise<{ id: string; name: string } | { problem: "duplicate" }>;
