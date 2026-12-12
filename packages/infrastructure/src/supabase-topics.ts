@@ -1,4 +1,4 @@
-import type { TopicReader, TopicCreator } from "@schedule/application";
+import type { TopicReader, TopicCreator, TopicDetailReader } from "@schedule/application";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -38,5 +38,20 @@ export function supabaseCreateTopic(client: SupabaseClient): TopicCreator {
       throw new Error("topic-create-failed");
     }
     return result.data;
+  };
+}
+
+export function supabaseTopicDetail(client: SupabaseClient): TopicDetailReader {
+  return async (ownerId, id) => {
+    const { data, error } = await client
+      .from("topics")
+      .select("id,name")
+      .eq("owner_id", ownerId)
+      .eq("id", id)
+      .single();
+    if (error) {
+      throw new Error("topic-detail-failed");
+    }
+    return rows.element.parse(data);
   };
 }
