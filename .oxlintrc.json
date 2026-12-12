@@ -7,7 +7,14 @@
     "typescript/no-explicit-any": "error",
     "curly": ["error", "all"],
     "eqeqeq": ["error", "always"],
-    "prefer-const": "error"
+    "prefer-const": "error",
+    "react/rules-of-hooks": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports"
+      }
+    ]
   },
   "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
 }
