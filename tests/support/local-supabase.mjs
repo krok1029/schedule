@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 // Server-side verification only. Never import into the web application.
 export function localCredentials() {
   const lines = execFileSync("pnpm", ["exec", "supabase", "status", "-o", "env"], {
+    cwd: fileURLToPath(new URL("../../", import.meta.url)),
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });

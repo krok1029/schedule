@@ -1,5 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { AuthStore, type AuthGateway, type Identity } from "./auth-store";
+import {
+  AuthStore,
+  type AuthGateway,
+  type Identity,
+} from "../../../../apps/web/src/auth/auth-store";
 const user: Identity = { id: "a", email: "a@example.invalid", expiresAt: 4_000_000_000 };
 const cleanups: Array<() => void> = [];
 afterEach(() => {

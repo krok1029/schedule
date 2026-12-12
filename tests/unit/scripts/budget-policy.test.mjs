@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recordObservation } from "./budget-policy.mjs";
+import { recordObservation } from "../../../scripts/budget-policy.mjs";
 
 const policy = {
   weeklyBudget: { stopStartingNewIterationsAtPercentagePoints: 28, reservePercentagePoints: 2 },

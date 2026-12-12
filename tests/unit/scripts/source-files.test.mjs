@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLines, isCheckedSource } from "./source-files.mjs";
+import { countLines, isCheckedSource } from "../../../scripts/source-files.mjs";
 
 describe("source file policy", () => {
   it.each([

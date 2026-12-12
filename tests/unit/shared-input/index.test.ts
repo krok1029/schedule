@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validatePreviewName } from "./index";
+import { validatePreviewName } from "../../../packages/shared-input/src/index";
 
 describe("shared preview validation", () => {
   it("trims accepted input", () => {
