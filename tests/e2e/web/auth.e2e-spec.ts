@@ -268,6 +268,75 @@ test("switch topics without stale responses, retry only the selected topic", asy
   expect(reads).toBe(4);
 });
 
+test("background saves isolate drafts and retry only the failed topic", async ({ page }) => {
+  const names = ["背景甲", "前景乙"];
+  const { data, error } = await admin
+    .from("topics")
+    .insert(names.map((name) => ({ owner_id: userId, name })))
+    .select("id,name");
+  expect(error).toBeNull();
+  const [a, b] = names.map((name) => data?.find((topic) => topic.name === name)?.id);
+  const writes: string[] = [];
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/rpc/save_topic_note**", async (route) => {
+    const id = route.request().postDataJSON().p_topic_id;
+    writes.push(id);
+    if (id === a && writes.filter((value) => value === a).length === 1) {
+      await delayed;
+      await route.fulfill({ status: 403, json: { message: "denied" } });
+      return;
+    }
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "登入", exact: true }).click();
+  const open = (name: string) =>
+    page.getByRole("complementary").getByRole("button", { name, exact: true }).click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await open("背景甲");
+  await editor.click();
+  await page.keyboard.insertText("甲草稿");
+  await open("前景乙");
+  await expect(editor).toHaveText("");
+  await expect.poll(() => writes).toEqual([a]);
+  await editor.click();
+  await page.keyboard.insertText("乙獨立");
+  await open("背景甲");
+  await expect(editor).toHaveText("甲草稿");
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("甲新版");
+  await open("前景乙");
+  await expect(editor).toHaveText("乙獨立");
+  const visibleNote = page.getByRole("region", { name: "筆記" });
+  await expect(visibleNote.getByText("已儲存", { exact: true })).toBeVisible();
+  release();
+  const warning = page.getByRole("alert");
+  await expect(warning).toContainText("「背景甲」筆記儲存失敗");
+  await expect(editor).toHaveText("乙獨立");
+  await expect(visibleNote.getByText("已儲存", { exact: true })).toBeVisible();
+  const retried = page.waitForResponse(
+    (response) =>
+      response.url().includes("/rpc/save_topic_note") &&
+      response.ok() &&
+      response.request().method() === "POST",
+  );
+  await warning.getByRole("button", { name: "重試儲存「背景甲」" }).click();
+  await retried;
+  await expect(warning).toHaveCount(0);
+  await expect(editor).toHaveText("乙獨立");
+  expect(writes).toEqual([a, b, a]);
+  await page.reload();
+  await open("背景甲");
+  await expect(editor).toHaveText("甲新版");
+  await open("前景乙");
+  await expect(editor).toHaveText("乙獨立");
+});
+
 test("autosave debounces edits, serializes delayed saves and retries the latest draft", async ({
   page,
 }) => {
@@ -329,6 +398,7 @@ test("conflict keeps both drafts, rechecks both choices and reopens the selected
   page,
 }) => {
   const name = "版本選擇";
+  await admin.from("topics").insert({ owner_id: userId, name: "版本切換" }).throwOnError();
   const { data: topic } = await admin
     .from("topics")
     .insert({ owner_id: userId, name })
@@ -392,6 +462,10 @@ test("conflict keeps both drafts, rechecks both choices and reopens the selected
   await remoteWrite(3, "遠端三");
   await editor.press("ControlOrMeta+a");
   await page.keyboard.insertText("本機一改二");
+  await button("版本切換").click();
+  await expect(page.getByRole("alert")).toContainText("「版本選擇」筆記版本衝突");
+  await expect(editor).toHaveText("");
+  await button(name).click();
   await expect(remote).toHaveText("遠端三");
   await remoteWrite(4, "遠端四");
   await button("採用伺服器版本").click();

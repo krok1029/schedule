@@ -19,6 +19,8 @@ export function useTopicNote(ownerId: string, topicId: string) {
     queryFn: () => notes.load(topicId),
     gcTime: 0,
     staleTime: Infinity,
+    // Rapid switches can remount before the previous query gets garbage-collected.
+    refetchOnMount: "always",
     networkMode: "always",
   });
 }
