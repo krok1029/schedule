@@ -1,7 +1,46 @@
+import { useCallback, useLayoutEffect, useState } from "react";
+
 import { NoteEditor } from "./NoteEditor";
 import { useNoteDraft, useTopicNote } from "./use-topic-note";
 
-export function TopicNote({ ownerId, topicId }: { ownerId: string; topicId: string }) {
+type DraftIdentity = {
+  topicId: string;
+  backgroundName: string | null;
+  track: (topicId: string, pending: boolean) => void;
+};
+
+export function TopicNotes({
+  ownerId,
+  active,
+  topics,
+}: {
+  ownerId: string;
+  active: string;
+  topics: readonly { id: string; name: string }[];
+}) {
+  const [pending, setPending] = useState<string[]>([]);
+  const track = useCallback((id: string, keep: boolean) => {
+    setPending((ids) => {
+      if (ids.includes(id) === keep) {
+        return ids;
+      }
+      return keep ? [...ids, id] : ids.filter((value) => value !== id);
+    });
+  }, []);
+
+  // Keep only editors with unfinished work mounted alongside the active one.
+  return [...pending.filter((id) => id !== active), active].map((id) => (
+    <TopicNote
+      key={id}
+      ownerId={ownerId}
+      topicId={id}
+      backgroundName={id === active ? null : (topics.find((topic) => topic.id === id)?.name ?? id)}
+      track={track}
+    />
+  ));
+}
+
+function TopicNote({ ownerId, topicId, ...identity }: DraftIdentity & { ownerId: string }) {
   const query = useTopicNote(ownerId, topicId);
   if (query.isError) {
     return (
@@ -13,11 +52,12 @@ export function TopicNote({ ownerId, topicId }: { ownerId: string; topicId: stri
       </div>
     );
   }
-  if (query.isPending) {
+  if (query.isPending || !query.isFetchedAfterMount) {
     return <p>正在載入筆記…</p>;
   }
   return (
     <Draft
+      {...identity}
       topicId={topicId}
       initialDocument={query.data?.document ?? null}
       version={query.data?.version ?? 0}
@@ -27,34 +67,66 @@ export function TopicNote({ ownerId, topicId }: { ownerId: string; topicId: stri
 
 function Draft({
   topicId,
+  backgroundName,
+  track,
   initialDocument,
   version,
-}: {
-  topicId: string;
+}: DraftIdentity & {
   initialDocument: unknown;
   version: number;
 }) {
   const { status, change, save } = useNoteDraft(topicId, version);
+  const pending = status !== "idle" && status !== "saved";
+  useLayoutEffect(() => {
+    track(topicId, pending);
+  }, [track, topicId, pending]);
+
   return (
-    <section aria-label="筆記" className="mt-3 w-full min-w-0 text-left">
-      <div className="mb-3 flex items-center justify-end gap-3 text-sm">
-        <span aria-live="polite">
-          {
-            { idle: "", dirty: "尚未儲存", saving: "儲存中…", saved: "已儲存", failed: "儲存失敗" }[
-              status
-            ]
-          }
-        </span>
-        <button
-          type="button"
-          className="rounded-lg bg-emerald-800 px-3 py-2 text-white disabled:opacity-50"
-          disabled={status !== "dirty" && status !== "failed"}
-          onClick={() => void save()}
+    <>
+      {backgroundName !== null && status === "failed" && (
+        <div
+          role="alert"
+          className="mb-3 w-full rounded-lg bg-red-50 p-3 text-sm break-all text-red-800"
         >
-          {status === "failed" ? "重試儲存" : "儲存筆記"}
-        </button>
-      </div>
-      <NoteEditor initialDocument={initialDocument} onChange={change} />
-    </section>
+          「{backgroundName}」筆記儲存失敗
+          <button
+            type="button"
+            className="ml-2 underline"
+            aria-label={`重試儲存「${backgroundName}」`}
+            onClick={() => void save()}
+          >
+            重試儲存
+          </button>
+        </div>
+      )}
+      <section
+        hidden={backgroundName !== null}
+        aria-label="筆記"
+        className="mt-3 w-full min-w-0 text-left"
+      >
+        <div className="mb-3 flex items-center justify-end gap-3 text-sm">
+          <span aria-live="polite">
+            {
+              {
+                idle: "",
+                dirty: "尚未儲存",
+                saving: "儲存中…",
+                saved: "已儲存",
+                failed: "儲存失敗",
+              }[status]
+            }
+          </span>
+          <button
+            type="button"
+            className="rounded-lg bg-emerald-800 px-3 py-2 text-white disabled:opacity-50"
+            disabled={status !== "dirty" && status !== "failed"}
+            onClick={() => void save()}
+          >
+            {status === "failed" ? "重試儲存" : "儲存筆記"}
+          </button>
+        </div>
+        <NoteEditor initialDocument={initialDocument} onChange={change} />
+      </section>
+    </>
   );
 }
