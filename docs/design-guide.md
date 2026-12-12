@@ -15,6 +15,41 @@
 
 來源行數由 `pnpm check:lines` 驗證；拆分品質、循環依賴及 SOLID 需人工審查，不能只靠 lint 宣稱完成。測試、格式、型別與建置依[本機開發](development.md)執行。
 
+## Coding style：優先採用既有工具規則（已確認）
+
+- 可由現有 lint 規則檢查的事項，優先設定 Oxlint；排版與排序交給 Oxfmt。不另寫腳本或由 Agent 另外實作程式重複審核。
+- 規則落地前先核對已安裝版本的支援及實際效果；例如大括號使用 Oxlint `curly`，多行排版交由 Oxfmt。
+- 沒有現成規則時，先列明工具限制，再決定處理方式，不預設新增自訂檢查器。既有自訂品質腳本須依此原則檢視可否由現成規則取代，不逕自刪除保護。
+- 規則檢查結果以工具實際輸出為準；Agent 不宣稱憑閱讀或自行產生的檢查程式等同既有 lint 保證。
+
+## Coding style：格式與排序（已確認）
+
+Oxfmt 版本依 package.json／lockfile 鎖定。根目錄 `.oxfmtrc.json` 明確啟用：
+
+- `sortImports: true`：使用 Oxfmt 內建分組及升冪排序；副作用 import 沿用預設不重排。
+- `sortTailwindcss`：啟用 class 排序，Tailwind v4 指向 `apps/web/src/styles.css`，使用專案的實際樣式來源。
+- `pnpm format` 套用，`pnpm format:check` 驗證，設定檔本身也納入格式檢查。
+
+其他格式選項目前沿用 Oxfmt 0.70.0 預設，不因開啟排序就視為已逐項確認；新增調整須明列。
+
+React 元件檔名使用 PascalCase 並與元件名稱對齊（如 App.tsx、AuthScreen.tsx），現有元件檔已完成對齊。main.tsx 是啟動入口，不是元件定義檔；一般工具、Hook 與測試檔不因此一律改為 PascalCase。if 必須加大括號並展開多行，由下方 curly 規則與 Oxfmt 組合執行。
+
+## Coding style：基礎 lint 規則（已確認並啟用）
+
+在既有 correctness 群組與 typescript/no-explicit-any 之外，`.oxlintrc.json` 明確啟用以下五條 Error：
+
+| 規則 | 設定／要求 |
+|---|---|
+| `curly` | `all`，if／else／迴圈等控制敘述一律有大括號；多行排版交給 Oxfmt |
+| `eqeqeq` | `always`，使用嚴格相等／不相等比較 |
+| `prefer-const` | 未重新賦值的變數使用 const |
+| `react/rules-of-hooks` | Hook 必須在合法位置及順序呼叫，與既有 exhaustive-deps 分別檢查 |
+| `typescript/consistent-type-imports` | `prefer: type-imports`，純型別匯入使用 type |
+
+由 `pnpm lint` 原生執行，並透過 `pnpm check` 驗證；可以安全自動修正的內容使用 Oxlint --fix，再由 Oxfmt 排版。不為這些規則另寫檢查腳本或 Agent 審核程式。既有程式通過這五條規則，測試案例及功能契約保持原樣。
+
+這批不啟用 no-console、禁止 non-null assertion 或 type-aware 模式；其他候選規則須另外確認。是否開啟 plugin 與是否啟用個別規則要分開核對，不能只列 plugin 就宣稱每條都在檢查。
+
 ## Coding style：測試與一般程式分開（已確認）
 
 所有測試案例、測試執行設定、fixture／helper 與測試專用的資料庫驗證腳本集中於根目錄 `tests/`，不與 `apps/`、`packages/`、`scripts/` 的一般程式並排。
@@ -42,7 +77,7 @@ tests/
 
 ## 現有架構
 
-目前 Web 入口在 `src/main.tsx`／`src/app.tsx`，Auth 在 `src/auth/`：畫面呼叫 AuthStore，AuthStore 透過 AuthGateway Interface 使用 Supabase Adapter。QueryClient 的清理依賴由 App 組裝。這是已存在的安排，不代表所有功能已依同一規範整理。
+目前 Web 入口在 `src/main.tsx`／`src/App.tsx`，Auth 在 `src/auth/`：畫面呼叫 AuthStore，AuthStore 透過 AuthGateway Interface 使用 Supabase Adapter。QueryClient 的清理依賴由 App 組裝。這是已存在的安排，不代表所有功能已依同一規範整理。
 
 Interface 除型別外，也包含生命週期、輸入限制、錯誤、重試與副作用語意；需要替換行為的位置為 Seam，具體實作為 Adapter。應以小介面集中處理複雜度，避免讓呼叫者知道所有內部細節。
 

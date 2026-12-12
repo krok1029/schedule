@@ -1,7 +1,8 @@
+import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, writeFile, rm, copyFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+
 import { expect, it } from "vitest";
 
 it("should preserve one ledger across CLI restarts, shared work and stop conditions", async () => {
@@ -37,8 +38,9 @@ it("should preserve one ledger across CLI restarts, shared work and stop conditi
       });
       expect(result.status, result.stderr).toBe(code);
       const after = await readFile(ledgerPath, "utf8").catch(() => null);
-      if (code === 1) expect(after).toBe(before);
-      else {
+      if (code === 1) {
+        expect(after).toBe(before);
+      } else {
         const ledger = JSON.parse(after);
         expect(ledger.chargedPercentagePoints).toBe(charged);
         expect(ledger.active).toBe(active);
@@ -60,8 +62,9 @@ it("should preserve one ledger across CLI restarts, shared work and stop conditi
       { usedPercent: 14 },
       { resetsAt: 1798264888 },
       { limitId: "other" },
-    ])
+    ]) {
       await run({ action: "checkpoint", ...change }, 1);
+    }
     await run({ action: "checkpoint", usedPercent: 16, phase: "retry" }, 0, 6, true);
     await run(
       { action: "checkpoint", usedPercent: 17, phase: "subagent-result-fixture" },

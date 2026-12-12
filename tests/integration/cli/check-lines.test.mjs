@@ -3,6 +3,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { expect, it } from "vitest";
 
 it("blocks a 601-line source file while allowing 600 lines and test/style exceptions", async () => {

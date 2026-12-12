@@ -54,7 +54,9 @@ export class AuthStore {
       } else if (!this.signingOut) {
         // Never await another auth call inside Supabase's auth event callback.
         queueMicrotask(() => {
-          if (!this.disposed) void this.check();
+          if (!this.disposed) {
+            void this.check();
+          }
         });
       }
     });
@@ -68,19 +70,27 @@ export class AuthStore {
     };
   }
   check = async () => {
-    if (this.disposed || this.signingOut) return;
+    if (this.disposed || this.signingOut) {
+      return;
+    }
     const generation = ++this.generation;
     this.hide("checking");
     try {
       const user = await this.gateway.current();
-      if (generation !== this.generation || this.disposed) return;
+      if (generation !== this.generation || this.disposed) {
+        return;
+      }
       if (!user) {
         this.accountId = null;
         this.hide("signed-out");
         return;
       }
-      if (user.expiresAt * 1000 <= Date.now()) throw new Error("登入已失效，請重新登入。");
-      if (this.accountId !== user.id) this.clearCache();
+      if (user.expiresAt * 1000 <= Date.now()) {
+        throw new Error("登入已失效，請重新登入。");
+      }
+      if (this.accountId !== user.id) {
+        this.clearCache();
+      }
       this.accountId = user.id;
       this.publish({ status: "signed-in", user, message: "" });
       // Revalidate at expiration even if the SDK's background refresh fails.
@@ -91,7 +101,9 @@ export class AuthStore {
         Math.min(user.expiresAt * 1000 - Date.now(), 2_147_483_647),
       );
     } catch (error) {
-      if (generation === this.generation && !this.disposed) this.hide("error", message(error));
+      if (generation === this.generation && !this.disposed) {
+        this.hide("error", message(error));
+      }
     }
   };
   signIn = async (email: string, password: string) => {
@@ -100,9 +112,13 @@ export class AuthStore {
     this.hide("checking");
     try {
       await this.gateway.signIn(email, password);
-      if (intent === this.intent && !this.signingOut && !this.disposed) await this.check();
+      if (intent === this.intent && !this.signingOut && !this.disposed) {
+        await this.check();
+      }
     } catch (error) {
-      if (generation === this.generation && !this.disposed) this.hide("signed-out", message(error));
+      if (generation === this.generation && !this.disposed) {
+        this.hide("signed-out", message(error));
+      }
     }
   };
   signOut = async () => {
@@ -113,9 +129,13 @@ export class AuthStore {
     this.hide("checking");
     try {
       await this.gateway.signOut();
-      if (!this.disposed) this.hide("signed-out");
+      if (!this.disposed) {
+        this.hide("signed-out");
+      }
     } catch (error) {
-      if (!this.disposed) this.hide("signed-out", message(error));
+      if (!this.disposed) {
+        this.hide("signed-out", message(error));
+      }
     } finally {
       this.signingOut = false;
     }

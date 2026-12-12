@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
+
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+
 import { localCredentials } from "../../support/local-supabase.mjs";
 
 const { url, anonKey, adminKey } = localCredentials();
@@ -21,7 +23,9 @@ test.beforeAll(async () => {
   expect(userId).not.toBe("");
 });
 test.afterAll(async () => {
-  if (userId) expect((await admin.auth.admin.deleteUser(userId)).error).toBeNull();
+  if (userId) {
+    expect((await admin.auth.admin.deleteUser(userId)).error).toBeNull();
+  }
 });
 
 test("public signup is disabled in the running Auth service", async ({ request }) => {

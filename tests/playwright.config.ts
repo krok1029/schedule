@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "@playwright/test";
+
 import { localCredentials } from "./support/local-supabase.mjs";
 const { url, anonKey } = localCredentials();
 export default defineConfig({

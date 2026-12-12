@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 // Server-side verification only. Never import into the web application.
 export function localCredentials() {
