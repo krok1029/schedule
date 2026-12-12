@@ -121,6 +121,9 @@ test("topic list isolates accounts and retries a failed read", async ({ page }) 
     });
     expect((await client.from("topics").select()).error).not.toBeNull();
     expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull();
+    const lookup = await client.rpc("existing_topic_id", { candidate: "私人主題" });
+    expect(lookup.error).toBeNull();
+    expect(lookup.data).toBeNull();
     const foreign = await admin.from("topics").select("id").eq("owner_id", other.id).single();
     expect(foreign.error).toBeNull();
     const denied = await client.functions.invoke("rename-topic", {
@@ -323,4 +326,58 @@ test("rename in place, preserve order and switch only after success", async ({ p
   expect((await admin.from("topics").select("name").eq("id", id).single()).data).toEqual({
     name: "最後名稱",
   });
+});
+
+test("count own topics, reveal clipped names and open a duplicate without another row", async ({
+  page,
+}) => {
+  const long = "測試長名稱".repeat(12);
+  const seed = await admin.from("topics").insert(
+    Array.from({ length: 30 }, (_, i) => ({
+      owner_id: userId,
+      name: i === 0 ? long : "測試項目" + i,
+    })),
+  );
+  expect(seed.error).toBeNull();
+  const before = await admin
+    .from("topics")
+    .select("*", { count: "exact", head: true })
+    .eq("owner_id", userId);
+  const count = before.count ?? 0;
+  expect(count).toBeGreaterThanOrEqual(30);
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "登入", exact: true }).click();
+  const list = page.getByRole("complementary");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(list.getByText("主題（" + count + "）")).toBeVisible();
+  const row = button(long);
+  await row.hover();
+  await expect(page.getByRole("tooltip")).toHaveText(long);
+  await button("新增主題").hover();
+  await row.focus();
+  await expect(page.getByRole("tooltip")).toHaveText(long);
+  await row.press("Enter");
+  await expect(page.getByRole("heading", { name: long })).toBeVisible();
+  async function submit(name: string) {
+    await button("新增主題").click();
+    const field = page.getByLabel("主題名稱");
+    await field.fill(name);
+    await field.press("Enter");
+  }
+  await submit("Study");
+  const last = list.getByRole("button", { name: "Study", exact: true });
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await expect(last).toHaveAttribute("aria-current", "true");
+  await list.getByRole("button", { name: long }).click();
+  await submit(" ｓＴＵＤＹ ");
+  await button("開啟既有主題").click();
+  await expect(page.getByRole("heading", { name: "Study" })).toBeVisible();
+  await expect(last).toHaveAttribute("aria-current", "true");
+  await expect(list.getByText("主題（" + (count + 1) + "）")).toBeVisible();
+  expect(
+    (await admin.from("topics").select("*", { count: "exact", head: true }).eq("owner_id", userId))
+      .count,
+  ).toBe(count + 1);
 });

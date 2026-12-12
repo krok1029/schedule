@@ -21,7 +21,7 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 
 ## 建立與重新命名主題的本機環境
 
-啟動本機 Supabase 後執行 `pnpm exec supabase migration up --local`，另開終端在專案根目錄執行 `pnpm exec supabase functions serve`，確認 create-topic 與 rename-topic 都已載入，保持執行至 Web 操作或瀏覽器測試結束。函式與 Web 共用 Domain 的名稱驗證。服務端金鑰由本機執行環境提供，不能放入 Web 設定。若舊測試資料在同帳號下已有等價名稱，唯一索引會拒絕套用，先核對資料再處理。
+啟動本機 Supabase 後執行 `pnpm exec supabase migration up --local`，另開終端在專案根目錄執行 `pnpm exec supabase functions serve`，套用 existing_topic_id migration 後，確認 create-topic 與 rename-topic 都已載入，保持執行至 Web 操作或瀏覽器測試結束。函式與 Web 共用 Domain 的名稱驗證。服務端金鑰由本機執行環境提供，不能放入 Web 設定。若舊測試資料在同帳號下已有等價名稱，唯一索引會拒絕套用，先核對資料再處理。
 
 ## 常用命令
 

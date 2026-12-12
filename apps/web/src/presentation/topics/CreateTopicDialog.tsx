@@ -5,14 +5,14 @@ import { useCreateTopic } from "./use-create-topic";
 export function CreateTopicDialog({
   ownerId,
   onClose,
-  onCreated,
+  onOpenTopic,
 }: {
   ownerId: string;
   onClose: () => void;
-  onCreated: (id: string) => void;
+  onOpenTopic: (id: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const form = useCreateTopic(ownerId, onCreated);
+  const form = useCreateTopic(ownerId, onOpenTopic);
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -64,6 +64,15 @@ export function CreateTopicDialog({
           </span>
           <span>{form.count} / 100</span>
         </div>
+        {form.openExisting && (
+          <button
+            type="button"
+            className="justify-self-start text-emerald-800 underline"
+            onClick={form.openExisting}
+          >
+            開啟既有主題
+          </button>
+        )}
         {form.failed && <p role="alert">無法建立主題，請再試一次。</p>}
         <div className="flex justify-end gap-4">
           <button type="button" disabled={form.pending} onClick={onClose}>

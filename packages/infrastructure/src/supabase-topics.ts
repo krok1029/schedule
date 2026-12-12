@@ -42,6 +42,14 @@ export function supabaseCreateTopic(client: SupabaseClient): TopicCreator {
     if (error || !result.success) {
       throw new Error("topic-create-failed");
     }
+    if ("problem" in result.data) {
+      const lookup = await client.rpc("existing_topic_id", { candidate: name });
+      const existing = z.uuid().safeParse(lookup.data);
+      if (lookup.error || !existing.success) {
+        throw new Error("topic-lookup-failed");
+      }
+      return { problem: "duplicate", existingId: existing.data };
+    }
     return result.data;
   };
 }

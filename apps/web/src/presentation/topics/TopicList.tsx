@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import { CreateTopicDialog } from "./CreateTopicDialog";
 import { useRenameTopic } from "./use-rename-topic";
@@ -10,11 +10,23 @@ export function TopicList({ ownerId }: { ownerId: string }) {
   const edit = useRenameTopic(ownerId);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const selected = useRef<HTMLButtonElement>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
+  const preview = topics.find((topic) => topic.id === (hover ?? focus));
+  useEffect(() => {
+    selected.current?.scrollIntoView({ block: "nearest" });
+  }, [active, topics]);
+  function clipped(button: HTMLButtonElement, id: string) {
+    return button.scrollWidth > button.clientWidth ? id : null;
+  }
   return (
-    <div className="mt-5 grid min-h-72 overflow-hidden rounded-xl border border-stone-200 md:grid-cols-[18rem_1fr]">
-      <aside aria-label="主題清單" className="bg-stone-50 p-5">
+    <div className="mt-5 grid min-h-72 overflow-hidden rounded-xl border border-stone-200 md:grid-cols-[18rem_minmax(0,1fr)]">
+      <aside aria-label="主題清單" className="min-w-0 bg-stone-50 p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-semibold text-emerald-900">主題</h3>
+          <h3 className="font-semibold text-emerald-900">
+            主題{!loading && !failed && "（" + topics.length + "）"}
+          </h3>
           <button
             type="button"
             className="rounded-lg bg-emerald-800 px-3 py-2 text-white"
@@ -32,7 +44,7 @@ export function TopicList({ ownerId }: { ownerId: string }) {
           <CreateTopicDialog
             ownerId={ownerId}
             onClose={() => setOpen(false)}
-            onCreated={(id) => {
+            onOpenTopic={(id) => {
               setActive(id);
               setOpen(false);
             }}
@@ -58,7 +70,21 @@ export function TopicList({ ownerId }: { ownerId: string }) {
               <li key={topic.id}>
                 <button
                   type="button"
-                  className="w-full rounded-lg px-3 py-3 text-left break-all hover:bg-stone-100 aria-current:bg-emerald-100 aria-current:text-emerald-950"
+                  ref={active === topic.id ? selected : null}
+                  onMouseEnter={(e) => setHover(clipped(e.currentTarget, topic.id))}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={(e) => {
+                    setHover(null);
+                    setFocus(clipped(e.currentTarget, topic.id));
+                  }}
+                  onBlur={() => setFocus(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setFocus(null);
+                      setHover(null);
+                    }
+                  }}
+                  className="block w-full truncate rounded-lg px-3 py-3 text-left hover:bg-stone-100 focus-visible:outline-offset-[-2px] aria-current:bg-emerald-100 aria-current:text-emerald-950"
                   aria-current={active === topic.id ? "true" : undefined}
                   onMouseDown={(event) => {
                     if (edit.draft) {
@@ -75,8 +101,16 @@ export function TopicList({ ownerId }: { ownerId: string }) {
         ) : (
           <p>尚無主題</p>
         )}
+        {preview && !failed && (
+          <div
+            role="tooltip"
+            className="mt-2 rounded-lg bg-stone-800 px-3 py-2 text-sm break-all text-white"
+          >
+            {preview.name}
+          </div>
+        )}
       </aside>
-      <div className="grid place-items-center p-8 text-center text-stone-600">
+      <div className="grid min-w-0 place-items-center p-8 text-center text-stone-600">
         {edit.draft ? (
           <div className="w-full">
             <textarea
