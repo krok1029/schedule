@@ -1,9 +1,10 @@
-import type { AuthSession } from "@schedule/application";
+import type { AuthSession, TopicReader } from "@schedule/application";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
+import { TopicList } from "../TopicList";
 import { authMessage } from "./auth-message";
 
-export function AuthScreen({ session }: { session: AuthSession }) {
+export function AuthScreen({ session, topics }: { topics: TopicReader; session: AuthSession }) {
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +29,9 @@ export function AuthScreen({ session }: { session: AuthSession }) {
     void session.signIn(email, secret);
   }
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-12">
+    <main
+      className={`mx-auto flex min-h-dvh flex-col px-6 py-12 ${state.status === "signed-in" ? "max-w-6xl" : "max-w-md justify-center"}`}
+    >
       <p className="text-sm font-semibold tracking-widest text-emerald-800">SCHEDULE</p>
       <h1 className="mt-4 text-3xl font-semibold">
         {state.status === "signed-in" ? "你的 Schedule" : "登入 Schedule"}
@@ -38,7 +41,7 @@ export function AuthScreen({ session }: { session: AuthSession }) {
           <>
             <p className="break-all text-stone-600">{state.user.email}</p>
             <h2 className="mt-6 text-xl font-semibold">主題工作區</h2>
-            <p className="mt-3 leading-relaxed text-stone-600">歡迎回來。主題與筆記功能準備中。</p>
+            <TopicList ownerId={state.user.id} read={topics} />
             <button
               type="button"
               className="mt-6 rounded-lg border border-stone-400 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"

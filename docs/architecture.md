@@ -8,14 +8,14 @@
 
 Schedule 採 **TypeScript 客戶端四層架構＋Supabase 託管後端**。四層已用 Web Auth 落地；Application 與 Domain 目前執行在客戶端，資料安全由 Supabase 的伺服器端規則強制保障。
 
-| 範圍     | 目前狀態                                                                                        |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| Web      | React＋Vite＋Tailwind；已有登入、驗證登入狀態、登出及錯誤提示，主題工作區仍是占位畫面           |
-| 共用核心 | Domain／Application／Infrastructure 已分為 private workspace packages；目前能力以 Auth 為主     |
-| 手機     | React Native＋Expo／Metro 的輸入預覽骨架；尚未串接共用 Auth                                     |
-| 桌機     | Tauri＋共用網頁介面為歷史規劃，尚無 apps/desktop；Rust／Cargo 屬此平台規劃                      |
-| 後端     | Supabase Auth、Data API、PostgreSQL／RLS；已有 isolation_probe 驗證表，尚無正式主題／課表資料表 |
-| 雲端     | 本機與 PR CI 有驗證；未宣稱產品已部署或完成雲端驗收                                             |
+| 範圍     | 目前狀態                                                                                           |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| Web      | React＋Vite＋Tailwind；已有登入、驗證登入狀態、登出及錯誤提示，工作區透過 TopicReader 讀取本人主題 |
+| 共用核心 | Domain／Application／Infrastructure 已分為 private workspace packages；目前能力以 Auth 為主        |
+| 手機     | React Native＋Expo／Metro 的輸入預覽骨架；尚未串接共用 Auth                                        |
+| 桌機     | Tauri＋共用網頁介面為歷史規劃，尚無 apps/desktop；Rust／Cargo 屬此平台規劃                         |
+| 後端     | Supabase Auth、Data API、PostgreSQL／RLS；已有 isolation_probe 驗證表與 topics 唯讀清單表          |
+| 雲端     | 本機與 PR CI 有驗證；未宣稱產品已部署或完成雲端驗收                                                |
 
 ```mermaid
 flowchart TB
@@ -31,7 +31,7 @@ flowchart TB
   Test[本機／CI 整合測試] --> API
 ```
 
-圖中資料 API 的現有消費者是整合測試；主題、筆記與課表的正式資料流程仍待各自 ticket 實作。Storage、RPC、Edge Functions 是既定方向中按需求使用的能力，尚不能視為已交付的產品功能。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
+Web 透過資料 API 讀取本人主題，寫入、筆記與課表依後續子票交付。Storage、RPC、Edge Functions 是既定方向中按需求使用的能力，尚不能視為已交付的產品功能。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
 
 ## 四層與依賴方向
 

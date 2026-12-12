@@ -16,7 +16,7 @@ Schedule 是個人生活工具，以週課表安排時間，以主題累積筆�
 
 2026-12-12 核對：開發環境 [#4](https://github.com/krok1029/schedule/issues/4)、開發迴圈與預算 [#5](https://github.com/krok1029/schedule/issues/5) 已完成；登入 [#41](https://github.com/krok1029/schedule/issues/41) 已透過 [PR #48](https://github.com/krok1029/schedule/pull/48) 合併。主題、筆記與課表尚未完成，沒有部署雲端驗收的宣稱。
 
-**使用者已暫停後續功能開發：已確認設計與 coding style，當前先對齊前後端分層架構，不開始產品票。**
+**#25 分為 #67–#71，依序交付清單、建立、切換、改名與清單操作體驗。**
 
 恢復開發後的既定順序：
 

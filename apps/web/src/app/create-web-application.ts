@@ -1,5 +1,10 @@
 import { AuthSession } from "@schedule/application";
-import { createAuthClient, supabaseAuth, systemClock } from "@schedule/infrastructure";
+import {
+  createAuthClient,
+  supabaseAuth,
+  supabaseTopics,
+  systemClock,
+} from "@schedule/infrastructure";
 
 export function createWebApplication(
   config: { url: unknown; key: unknown },
@@ -7,6 +12,7 @@ export function createWebApplication(
 ) {
   const client = createAuthClient(config.url, config.key);
   return {
+    topics: client ? supabaseTopics(client) : null,
     auth: client ? new AuthSession(supabaseAuth(client), clearAccountCache, systemClock) : null,
   };
 }

@@ -1,9 +1,9 @@
-import type { AuthSession } from "@schedule/application";
+import type { AuthSession, TopicReader } from "@schedule/application";
 
 import { AuthScreen } from "./auth/AuthScreen";
 
-export function App({ auth }: { auth: AuthSession | null }) {
-  if (!auth) {
+export function App({ auth, topics }: { topics: TopicReader | null; auth: AuthSession | null }) {
+  if (!auth || !topics) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
         <h1 className="text-3xl font-semibold">Schedule 暫時無法使用</h1>
@@ -13,5 +13,5 @@ export function App({ auth }: { auth: AuthSession | null }) {
       </main>
     );
   }
-  return <AuthScreen session={auth} />;
+  return <AuthScreen session={auth} topics={topics} />;
 }

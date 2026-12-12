@@ -27,7 +27,7 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App auth={application.auth} />
+      <App {...application} />
     </QueryClientProvider>
   </StrictMode>,
 );
