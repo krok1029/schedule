@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-const text = z.strictObject({ type: z.literal("text"), text: z.string().min(1) });
+import { text } from "./note-text";
+
 const paragraph = z.strictObject({
   type: z.literal("paragraph"),
   attrs: z.strictObject({ id: z.uuid() }),
