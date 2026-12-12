@@ -538,6 +538,43 @@ test("format text, filter pasted resources and reject unsafe saved links", async
   expect(external).toEqual([]);
 });
 
+test("format mixed pasted blocks and links survive reopening", async ({ page }) => {
+  const name = "混合格式貼上";
+  expect((await admin.from("topics").insert({ owner_id: userId, name })).error).toBeNull();
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("登入").click();
+  await button(name).click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await editor.click();
+  await editor.evaluate((node) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData(
+      "text/html",
+      `<h2>讀書清單</h2>
+    <ul><li><p><strong><a href="https://example.org/book">書目</a></strong></p></li></ul>
+    <ol start="3"><li><p><em>閱讀</em></p></li></ol>
+    <ul data-type="taskList"><li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked></label><div><p>完成</p></div></li></ul>`,
+    );
+    node.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+    );
+  });
+  async function verifyBlocks() {
+    await expect(editor.locator("h2")).toHaveText("讀書清單");
+    await expect(editor.locator("ul strong a")).toHaveAttribute("href", "https://example.org/book");
+    await expect(editor.locator("ol[start='3'] em")).toHaveText("閱讀");
+    await expect(editor.getByRole("checkbox", { name: "完成" })).toBeChecked();
+  }
+  await verifyBlocks();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  await page.reload();
+  await button(name).click();
+  await verifyBlocks();
+});
+
 test("note paragraphs keep their identity after a failed save, retry and reload", async ({
   page,
 }) => {
