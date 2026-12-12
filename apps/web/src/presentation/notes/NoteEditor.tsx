@@ -4,16 +4,20 @@ import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import UniqueID from "@tiptap/extension-unique-id";
 import { Placeholder } from "@tiptap/extensions";
+import { closeHistory } from "@tiptap/pm/history";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useState } from "react";
 
+import { blockExtensions } from "./block-extensions";
+import { BlockToolbar } from "./BlockToolbar";
 import { noteDocument } from "./note-document";
 
 const extensions = [
   Document,
   Paragraph,
   Text,
-  UniqueID.configure({ types: ["paragraph"] }),
+  ...blockExtensions,
+  UniqueID.configure({ types: "all" }),
   Placeholder.configure({ placeholder: "點一下，開始寫筆記…" }),
 ];
 
@@ -51,6 +55,7 @@ function EditableNote({
 }) {
   const editor = useEditor({
     extensions,
+    enableInputRules: false,
     content,
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
     editorProps: {
@@ -61,6 +66,13 @@ function EditableNote({
         class: "min-h-60 rounded-lg py-3 leading-7 wrap-anywhere focus-visible:outline-emerald-700",
       },
       handleDOMEvents: {
+        click(view, event) {
+          // Undoing a check should leave the newly created list in place.
+          if (event.target instanceof HTMLInputElement && event.target.type === "checkbox") {
+            view.dispatch(closeHistory(view.state.tr));
+          }
+          return false;
+        },
         paste(view, event) {
           event.preventDefault();
           const value = event.clipboardData?.getData("text/plain");
@@ -77,9 +89,12 @@ function EditableNote({
     },
   });
   return (
-    <EditorContent
-      editor={editor}
-      className="[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-stone-500 [&_.is-editor-empty]:before:content-[attr(data-placeholder)]"
-    />
+    <>
+      {editor && <BlockToolbar editor={editor} />}
+      <EditorContent
+        editor={editor}
+        className="[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-stone-500 [&_.is-editor-empty]:before:content-[attr(data-placeholder)] [&_:is(h1,h2,h3)]:my-3 [&_:is(h1,h2,h3)]:font-semibold [&_h1]:text-3xl [&_h2]:text-2xl [&_h3]:text-xl"
+      />
+    </>
   );
 }

@@ -478,3 +478,66 @@ test("note paragraphs keep their identity after a failed save, retry and reload"
     ids,
   );
 });
+
+test("blocks preserve headings, lists and checks while history stays in one editor", async ({
+  page,
+}) => {
+  const names = ["區塊測試", "無復原歷史"];
+  expect(
+    (await admin.from("topics").insert(names.map((name) => ({ owner_id: userId, name })))).error,
+  ).toBeNull();
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("登入").click();
+  await button("區塊測試").click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  const check = editor.getByRole("checkbox");
+  const enter = () => page.keyboard.press("Enter");
+  async function saveAndReopen() {
+    const save = button("儲存筆記");
+    if (await save.isEnabled()) {
+      await save.click();
+    }
+    await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+    await page.reload();
+    await button("區塊測試").click();
+    await expect(editor).toBeVisible();
+    await expect(button("復原")).toBeDisabled();
+  }
+  await editor.click();
+  for (const level of [1, 2, 3]) {
+    await page.keyboard.insertText("章節" + level);
+    await button("H" + level).click();
+    await expect(editor.locator("h" + level)).toHaveText("章節" + level);
+    await enter();
+  }
+  for (const label of ["項目清單", "編號清單"]) {
+    await page.keyboard.insertText(label + "內容");
+    await button(label).click();
+    await enter();
+    await enter();
+  }
+  await page.keyboard.insertText("閱讀");
+  await button("勾選清單").click();
+  await check.check();
+  await button("復原").click();
+  await expect(check).not.toBeChecked();
+  await button("重做").click();
+  await expect(check).toBeChecked();
+  await saveAndReopen();
+  await expect(editor.locator("h1,h2,h3")).toHaveText(["章節1", "章節2", "章節3"]);
+  await expect(editor.locator("ul:not([data-type]) > li")).toHaveText("項目清單內容");
+  await expect(editor.locator("ol > li")).toHaveText("編號清單內容");
+  await expect(check).toBeChecked();
+  await check.uncheck();
+  await button("儲存筆記").click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  await button("無復原歷史").click();
+  await expect(button("復原")).toBeDisabled();
+  await expect(editor).toHaveText("");
+  await button("區塊測試").click();
+  await expect(check).not.toBeChecked();
+  await expect(check).toBeVisible();
+});
