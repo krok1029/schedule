@@ -1,13 +1,9 @@
+import { AuthFailure, type AuthGateway } from "@schedule/application";
+import type { Identity } from "@schedule/domain";
 import { createClient, type SupabaseClient, type AuthError } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import type { AuthGateway } from "./auth-store";
-import { isPublicKey } from "./public-key";
-
-export const loginInput = z.object({
-  email: z.email("請輸入有效的 Email。").trim(),
-  password: z.string().min(1, "請輸入密碼。"),
-});
+import { isPublicKey } from "../public-key";
 
 export function createAuthClient(url: unknown, key: unknown): SupabaseClient | null {
   const parsed = z.object({ url: z.url(), key: z.string().min(1) }).safeParse({ url, key });
@@ -35,20 +31,20 @@ export function createAuthClient(url: unknown, key: unknown): SupabaseClient | n
 
 function authError(error: AuthError | null): Error {
   if (error?.code === "invalid_credentials") {
-    return new Error("Email 或密碼不正確，請再試一次。");
+    return new AuthFailure("invalid-credentials");
   }
   if (error?.status === 429) {
-    return new Error("嘗試次數過多，請稍後再試。");
+    return new AuthFailure("rate-limited");
   }
   if (error?.status === 401 || error?.status === 403 || error?.code === "refresh_token_not_found") {
-    return new Error("登入已失效，請重新登入。");
+    return new AuthFailure("session-expired");
   }
-  return new Error("目前無法連線或驗證登入，請檢查網路後重試。");
+  return new AuthFailure("unavailable");
 }
 
 export function supabaseAuth(client: SupabaseClient): AuthGateway {
   return {
-    async current() {
+    async current(): Promise<Identity | null> {
       const session = await client.auth.getSession();
       if (session.error) {
         throw authError(session.error);
@@ -67,12 +63,8 @@ export function supabaseAuth(client: SupabaseClient): AuthGateway {
         expiresAt: session.data.session.expires_at ?? 0,
       };
     },
-    async signIn(email, password) {
-      const input = loginInput.safeParse({ email, password });
-      if (!input.success) {
-        throw new Error(input.error.issues[0]?.message ?? "請檢查登入資料。");
-      }
-      const { error } = await client.auth.signInWithPassword(input.data);
+    async signIn(input) {
+      const { error } = await client.auth.signInWithPassword(input);
       if (error) {
         throw authError(error);
       }
@@ -80,7 +72,7 @@ export function supabaseAuth(client: SupabaseClient): AuthGateway {
     async signOut() {
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error) {
-        throw new Error("已關閉此頁面的存取；伺服器登出未確認，請檢查網路後重試。");
+        throw new AuthFailure("sign-out-unconfirmed");
       }
     },
     subscribe(callback) {

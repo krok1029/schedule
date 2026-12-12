@@ -9,12 +9,11 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@schedule/shared-input": "workspace:*",
-    "@supabase/supabase-js": "2.117.2",
+    "@schedule/application": "workspace:*",
+    "@schedule/infrastructure": "workspace:*",
     "@tanstack/react-query": "5.104.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "4.6.5"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.3",

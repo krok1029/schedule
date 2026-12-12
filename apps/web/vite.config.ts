@@ -1,8 +1,7 @@
+import { isPublicKey } from "@schedule/infrastructure/public-config";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
-
-import { isPublicKey } from "./src/auth/public-key";
 
 export default defineConfig(({ mode }) => {
   const key = loadEnv(mode, process.cwd(), "VITE_").VITE_SUPABASE_PUBLISHABLE_KEY;
