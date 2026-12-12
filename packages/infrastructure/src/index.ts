@@ -1,3 +1,3 @@
 export { createAuthClient, supabaseAuth } from "./auth/supabase-auth";
 export { systemClock } from "./system-clock";
-export { supabaseTopics } from "./supabase-topics";
+export { supabaseTopics, supabaseCreateTopic } from "./supabase-topics";

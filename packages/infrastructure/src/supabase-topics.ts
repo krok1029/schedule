@@ -1,4 +1,4 @@
-import type { TopicReader } from "@schedule/application";
+import type { TopicReader, TopicCreator } from "@schedule/application";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -24,5 +24,19 @@ export function supabaseTopics(client: SupabaseClient): TopicReader {
         return topics;
       }
     }
+  };
+}
+
+const created = z.union([rows.element, z.object({ problem: z.literal("duplicate") })]);
+export function supabaseCreateTopic(client: SupabaseClient): TopicCreator {
+  return async (ownerId, name) => {
+    const { data, error } = await client.functions.invoke("create-topic", {
+      body: { ownerId, name },
+    });
+    const result = created.safeParse(data);
+    if (error || !result.success) {
+      throw new Error("topic-create-failed");
+    }
+    return result.data;
   };
 }

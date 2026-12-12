@@ -23,6 +23,11 @@ jobs:
       - run: pnpm db:test-contract
       - run: pnpm db:verify-isolation
       - run: pnpm db:verify-isolation
-      - run: pnpm test:web-auth
+      - name: Verify Web and topic creation
+        run: |
+          pnpm exec supabase functions serve create-topic &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          pnpm test:web-auth
       - if: always()
         run: pnpm db:stop
