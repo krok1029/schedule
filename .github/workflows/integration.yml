@@ -25,7 +25,7 @@ jobs:
       - run: pnpm db:verify-isolation
       - name: Verify Web and topic creation
         run: |
-          pnpm exec supabase functions serve create-topic &
+          pnpm exec supabase functions serve &
           server=$!
           trap 'kill "$server" || true' EXIT
           pnpm test:web-auth

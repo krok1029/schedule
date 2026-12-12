@@ -2,6 +2,7 @@ import type {
   AuthSession,
   TopicReader,
   TopicCreator,
+  TopicRenamer,
   TopicDetailReader,
 } from "@schedule/application";
 import { createContext, useContext } from "react";
@@ -11,6 +12,7 @@ type Services = {
   topics: TopicReader;
   topicDetail: TopicDetailReader;
   createTopic: TopicCreator;
+  renameTopic: TopicRenamer;
 };
 const ApplicationContext = createContext<Services | null>(null);
 export const ApplicationProvider = ApplicationContext.Provider;
@@ -34,4 +36,7 @@ export function useTopicCreator() {
 }
 export function useTopicDetailReader() {
   return useServices().topicDetail;
+}
+export function useTopicRenamer() {
+  return useServices().renameTopic;
 }
