@@ -9,7 +9,7 @@ export function CreateTopicDialog({
 }: {
   ownerId: string;
   onClose: () => void;
-  onCreated: (name: string) => void;
+  onCreated: (id: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useCreateTopic(ownerId, onCreated);

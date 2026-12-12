@@ -198,3 +198,60 @@ test("create a topic, recover from errors and reject concurrent duplicates", asy
   await page.reload();
   await expect(page.getByRole("listitem").last()).toHaveText(name);
 });
+
+test("switch topics without stale responses, retry only the selected topic", async ({ page }) => {
+  const { data, error } = await admin
+    .from("topics")
+    .insert(["慢速", "目前", "重試目標"].map((name) => ({ owner_id: userId, name })))
+    .select("id,name");
+  expect(error).toBeNull();
+  const slow = data?.find((row) => row.name === "慢速")?.id;
+  const failing = data?.find((row) => row.name === "重試目標")?.id;
+  expect(slow).toBeTruthy();
+  expect(failing).toBeTruthy();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let reads = 0;
+  let fail = true;
+  await page.route("**/rest/v1/topics**", async (route) => {
+    const id = new URL(route.request().url()).searchParams.get("id");
+    if (id) {
+      reads++;
+      if (id === "eq." + slow) {
+        await gate;
+      }
+      if (id === "eq." + failing && fail) {
+        await route.fulfill({ status: 403, json: { message: "denied" } });
+        return;
+      }
+    }
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("登入").click();
+  await button("慢速").click();
+  await expect(page.getByRole("status")).toHaveText("正在載入主題內容…");
+  await expect.poll(() => reads).toBe(1);
+  const finished = page.waitForResponse((r) => r.url().includes("id=eq." + slow));
+  await button("目前").click();
+  const heading = page.getByRole("heading", { name: "目前", exact: true });
+  await expect(heading).toBeVisible();
+  release();
+  await finished;
+  await button("目前").click();
+  await expect(button("目前")).toHaveAttribute("aria-current", "true");
+  await expect(heading).toBeVisible();
+  await button("重試目標").click();
+  await expect(page.getByRole("alert")).toContainText("重試目標");
+  await expect(heading).toHaveCount(0);
+  expect(reads).toBe(3);
+  fail = false;
+  await button("重試").click();
+  await expect(page.getByRole("heading", { name: "重試目標" })).toBeVisible();
+  expect(reads).toBe(4);
+});

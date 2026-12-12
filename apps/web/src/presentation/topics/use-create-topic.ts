@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useTopicCreator } from "../application-context";
+import { detailKey } from "./use-topic-detail";
 
 const messages = {
   empty: "請輸入主題名稱",
@@ -11,7 +12,7 @@ const messages = {
   duplicate: "已有同名主題，請修改名稱",
 };
 
-export function useCreateTopic(ownerId: string, onCreated: (name: string) => void) {
+export function useCreateTopic(ownerId: string, onCreated: (id: string) => void) {
   const create = useTopicCreator();
   const cache = useQueryClient();
   const [input, setInput] = useState("");
@@ -33,7 +34,8 @@ export function useCreateTopic(ownerId: string, onCreated: (name: string) => voi
           return;
         }
         void cache.invalidateQueries({ queryKey: ["topics", ownerId] });
-        onCreated(result.name);
+        cache.setQueryData(detailKey(ownerId, result.id), result);
+        onCreated(result.id);
       },
     });
   }

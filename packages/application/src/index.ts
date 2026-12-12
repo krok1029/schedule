@@ -11,3 +11,7 @@ export type TopicCreator = (
   ownerId: string,
   name: string,
 ) => Promise<{ id: string; name: string } | { problem: "duplicate" }>;
+export type TopicDetailReader = (
+  ownerId: string,
+  id: string,
+) => Promise<{ id: string; name: string }>;

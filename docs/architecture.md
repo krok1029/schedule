@@ -91,7 +91,8 @@ apps/
       application-context.ts         Provider 與單一服務存取 Hook
       auth/AuthScreen.tsx            登入表單與工作區
       auth/use-auth.ts               訂閱、登入操作與生命週期
-      topics/TopicList.tsx           清單、空白與失敗畫面
+      topics/TopicList.tsx           清單選取、右側主題與失敗畫面
+      topics/use-topic-detail.ts     依帳號與主題 ID 分開快取，重試只讀取選取的主題
       topics/use-topic-list.ts       查詢、快取鍵與重試
       topics/CreateTopicDialog.tsx   建立彈窗
       topics/use-create-topic.ts      輸入驗證、送出與清單更新
