@@ -32,7 +32,23 @@ Oxfmt 版本依 package.json／lockfile 鎖定。根目錄 `.oxfmtrc.json` 明�
 
 其他格式選項目前沿用 Oxfmt 0.70.0 預設，不因開啟排序就視為已逐項確認；新增調整須明列。
 
-另外已由使用者確認、尚待後續實作對齊：React 元件檔名使用 PascalCase（如 AuthScreen.tsx）；if 一律加大括號並換行，不寫單行 if／單行 block。這兩條不能只靠 Oxfmt 排序設定執行；本次排序修正不默默混入檔案改名或 if 重構。
+React 元件檔名使用 PascalCase（如 AuthScreen.tsx）已確認，檔名對齊仍待後續處理。if 必須加大括號並展開多行，已由下方 curly 規則與 Oxfmt 組合執行；不混入元件檔案改名。
+
+## Coding style：基礎 lint 規則（已確認並啟用）
+
+在既有 correctness 群組與 typescript/no-explicit-any 之外，`.oxlintrc.json` 明確啟用以下五條 Error：
+
+| 規則 | 設定／要求 |
+|---|---|
+| `curly` | `all`，if／else／迴圈等控制敘述一律有大括號；多行排版交給 Oxfmt |
+| `eqeqeq` | `always`，使用嚴格相等／不相等比較 |
+| `prefer-const` | 未重新賦值的變數使用 const |
+| `react/rules-of-hooks` | Hook 必須在合法位置及順序呼叫，與既有 exhaustive-deps 分別檢查 |
+| `typescript/consistent-type-imports` | `prefer: type-imports`，純型別匯入使用 type |
+
+由 `pnpm lint` 原生執行，並透過 `pnpm check` 驗證；可以安全自動修正的內容使用 Oxlint --fix，再由 Oxfmt 排版。不為這些規則另寫檢查腳本或 Agent 審核程式。既有程式通過這五條規則，測試案例及功能契約保持原樣。
+
+這批不啟用 no-console、禁止 non-null assertion 或 type-aware 模式；其他候選規則須另外確認。是否開啟 plugin 與是否啟用個別規則要分開核對，不能只列 plugin 就宣稱每條都在檢查。
 
 ## Coding style：測試與一般程式分開（已確認）
 
