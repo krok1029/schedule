@@ -20,3 +20,4 @@ export type TopicRenamer = (
   topicId: string,
   name: string,
 ) => Promise<{ id: string; name: string } | { problem: "duplicate" }>;
+export { NoteConflict, type TopicNotes } from "./topic-notes";

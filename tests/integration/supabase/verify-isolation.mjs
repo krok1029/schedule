@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 import { localCredentials } from "../../support/local-supabase.mjs";
+import { verifyTopicNotes } from "./verify-topic-notes.mjs";
 
 const table = "isolation_probe";
 
@@ -63,6 +64,7 @@ async function verify() {
     }
     const [a, b] = users;
     const [ownerA, ownerB] = created;
+    await verifyTopicNotes(admin, anonymous, a, b, ownerA.id, ownerB.id);
     const insertA = await a
       .from(table)
       .insert({ owner_id: ownerA.id, value: "A" })

@@ -2,6 +2,7 @@ import { AuthSession } from "@schedule/application";
 import {
   createAuthClient,
   supabaseAuth,
+  supabaseNotes,
   supabaseTopics,
   supabaseTopicDetail,
   supabaseRenameTopic,
@@ -18,6 +19,7 @@ export function createWebApplication(
     return null;
   }
   return {
+    notes: supabaseNotes(client),
     topics: supabaseTopics(client),
     topicDetail: supabaseTopicDetail(client),
     createTopic: supabaseCreateTopic(client),

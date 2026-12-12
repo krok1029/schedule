@@ -1,5 +1,6 @@
 import type {
   AuthSession,
+  TopicNotes,
   TopicReader,
   TopicCreator,
   TopicRenamer,
@@ -9,6 +10,7 @@ import { createContext, useContext } from "react";
 
 type Services = {
   auth: AuthSession;
+  notes: TopicNotes;
   topics: TopicReader;
   topicDetail: TopicDetailReader;
   createTopic: TopicCreator;
@@ -39,4 +41,7 @@ export function useTopicDetailReader() {
 }
 export function useTopicRenamer() {
   return useServices().renameTopic;
+}
+export function useNotes() {
+  return useServices().notes;
 }

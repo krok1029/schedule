@@ -185,9 +185,15 @@ sequenceDiagram
 
 若新增真正伺服器端用例，依執行環境組裝 Adapter、管理請求身分與憑證；不得把持久保存瀏覽器 session 的 client 共用給所有伺服器請求。新增入口不是自動授權新增付費服務或常駐 API。
 
+## Web 主題筆記的編輯器
+
+[#78](https://github.com/krok1029/schedule/issues/78) 採用 [Tiptap](https://github.com/ueberdosis/tiptap) 3.35.2。已核對 Web 直接依賴的 Tiptap 套件均標示 MIT，編輯、區塊識別及輸入提示都能在瀏覽器執行，不需訂閱或雲端編輯服務。React 可自行安排介面，ProseMirror 的節點樹則能把段落順序與 UniqueID 產生的 UUID 一起存進 JSON。純文字序列化會遺失區塊身分。
+
+[NoteEditor](../apps/web/src/presentation/notes/NoteEditor.tsx) 在開啟筆記時先用 [文件契約](../apps/web/src/presentation/notes/note-document.ts) 檢查節點、屬性與 ID 唯一性。未知格式會停止編輯，以免舊版介面忽略節點後覆寫原稿。擴充區塊時須一併更新編輯器擴充套件、ID 適用類型、讀取契約與重開測試。區塊 ID 只在單份文件內識別內容，資料庫仍以整份筆記檢查版本。手機端需要另行驗證編輯介面與文件相容性。
+
 ## 後續功能怎麼接進來
 
-以尚未實作的「保存主題筆記」作為放置方式示意，實際欄位、錯誤、衝突行為與名稱都由該 ticket 決定：
+以「保存主題筆記」作為放置方式示意，實際欄位、錯誤、衝突行為與名稱都由該 ticket 決定：
 
 1. 先讀正式 spec／ticket 的驗收與已合併依賴，分清楚畫面行為、用例與後端強制規則。
 2. 在 Domain 加入真正需要共用的純模型／規則；沒有純規則就不為操作建立空檔案。
