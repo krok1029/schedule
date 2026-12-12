@@ -1,6 +1,6 @@
 # 設計指南
 
-本文件集中設計相關規則。**四層架構、依賴方向與既有 coding style 已由使用者確認；本分支以 Auth 對齊實作。** 產品功能仍暫停，不開始 #25；本機與 CI 通過不代表雲端已部署。
+本文件集中設計相關規則。**四層架構、依賴方向與既有 coding style 已由使用者確認；已以 Auth 落地並合併。** 產品功能仍暫停，不開始 #25；本機與 CI 通過不代表雲端已部署。
 
 ## 已確認的底線
 
@@ -38,13 +38,13 @@ React 元件檔名使用 PascalCase 並與元件名稱對齊（如 App.tsx、Aut
 
 在既有 correctness 群組與 typescript/no-explicit-any 之外，`.oxlintrc.json` 明確啟用以下五條 Error：
 
-| 規則 | 設定／要求 |
-|---|---|
-| `curly` | `all`，if／else／迴圈等控制敘述一律有大括號；多行排版交給 Oxfmt |
-| `eqeqeq` | `always`，使用嚴格相等／不相等比較 |
-| `prefer-const` | 未重新賦值的變數使用 const |
-| `react/rules-of-hooks` | Hook 必須在合法位置及順序呼叫，與既有 exhaustive-deps 分別檢查 |
-| `typescript/consistent-type-imports` | `prefer: type-imports`，純型別匯入使用 type |
+| 規則                                 | 設定／要求                                                      |
+| ------------------------------------ | --------------------------------------------------------------- |
+| `curly`                              | `all`，if／else／迴圈等控制敘述一律有大括號；多行排版交給 Oxfmt |
+| `eqeqeq`                             | `always`，使用嚴格相等／不相等比較                              |
+| `prefer-const`                       | 未重新賦值的變數使用 const                                      |
+| `react/rules-of-hooks`               | Hook 必須在合法位置及順序呼叫，與既有 exhaustive-deps 分別檢查  |
+| `typescript/consistent-type-imports` | `prefer: type-imports`，純型別匯入使用 type                     |
 
 由 `pnpm lint` 原生執行，並透過 `pnpm check` 驗證；可以安全自動修正的內容使用 Oxlint --fix，再由 Oxfmt 排版。不為這些規則另寫檢查腳本或 Agent 審核程式。既有程式通過這五條規則，測試案例及功能契約保持原樣。
 
@@ -56,7 +56,9 @@ React 元件檔名使用 PascalCase 並與元件名稱對齊（如 App.tsx、Aut
 
 ```text
 tests/
-  unit/web/auth/          Web Auth 狀態／驗證單元測試
+  unit/domain/            身分模型與到期純規則
+  unit/application/       Auth 流程、輸入、時鐘與競態
+  unit/infrastructure/    Supabase Adapter、設定與錯誤
   unit/shared-input/      共用輸入規則單元測試
   unit/scripts/           工具純規則單元測試
   integration/cli/        檔案、程序及 CLI 行為整合測試
@@ -71,72 +73,10 @@ tests/
 - Vitest 案例使用 `*.test.ts`／`*.test.mjs`；Playwright 使用 `*.e2e-spec.ts`。子目錄對應受測能力，依單元、CLI／資料整合、瀏覽器分工，不把需啟動資料庫的驗證混入預設 Vitest 探索。
 - 測試可 import 正式 Module 的公開 Interface；正式程式不能反向 import 測試、測資或測試 helper。
 - 通用格式／行數／目錄品質檢查與正式記帳 CLI 留在 `scripts/`；測試執行及測試支援程式放 `tests/`。不能把產品邏輯搬進 tests 來規避來源檔限制。
-- `pnpm check:test-layout` 阻擋案例、測試設定或巢狀 tests／__tests__ 目錄流回一般程式區；也納入 `pnpm check`。
+- `pnpm check:test-layout` 阻擋案例、測試設定或巢狀 tests／**tests** 目錄流回一般程式區；也納入 `pnpm check`。
 - `pnpm typecheck:tests` 單獨檢查搬離 src 的測試 TypeScript，也納入 `pnpm check`；lint／格式覆蓋整個 tests。
 - 其他 coding style（命名、錯誤、函式與 import 寫法等）仍待逐項確認，本節不表示全部定稿。
 
-## 分層架構（已確認）
+## 架構與測試責任
 
-採 Presentation／Application／Domain／Infrastructure，加上 Composition Root 組裝依賴；以功能在各層內組織，不為每個操作預建空殼 service／repository。架構取捨見 [ADR-0002](adr/0002-layered-architecture.md)。
-
-| 層次 | 實際位置 | 責任與允許依賴 |
-|---|---|---|
-| Presentation | apps/web/src/presentation | React 畫面、互動、文案；呼叫 Application 公開 Interface，不碰 Supabase SDK |
-| Application | packages/application | AuthSession 協調、輸入契約、錯誤代碼與 Ports；依賴 Domain，不依賴 React、Supabase 或平台時鐘 |
-| Domain | packages/domain | 不變的身分模型、到期邊界規則；純 TypeScript，不依賴框架、平台或外層 |
-| Infrastructure | packages/infrastructure | Supabase Adapter、公開連線設定驗證與系統時鐘；實作 Application Ports，不依賴 UI |
-| Composition Root | apps/web/src/main.tsx、apps/web/src/app | 建立具體實作、注入時鐘／gateway／快取清理，連接 React providers 與畫面 |
-
-```mermaid
-flowchart BT
-  P[Presentation] --> A[Application]
-  A --> D[Domain]
-  I[Infrastructure] --> A
-  I --> D
-  C[Composition Root] --> P
-  C --> A
-  C --> I
-  I --> S[Supabase Auth / Data API]
-  S --> DB[PostgreSQL constraints / RLS]
-```
-
-箭頭是程式依賴或外部呼叫；Application 執行外部操作時透過 Ports，由組裝入口注入 Adapter。Domain 與 Application 各自的 tsconfig 只使用 ES2022，不依賴 DOM／Node types。
-
-### Interface 與 pattern 的使用條件
-
-- Dependency Injection：AuthGateway、AuthClock 及清除帳戶快取的操作由入口注入，核心不建立 SDK 或讀取真實時鐘。
-- Adapter：supabaseAuth 將 SDK 的使用者／錯誤轉成我們的 Identity／AuthFailureCode，SDK 型別不流入內層或畫面。
-- Observer：AuthSession 提供 getSnapshot／subscribe，Presentation 以 useSyncExternalStore 訂閱，Application 不 import React。
-- 狀態模型：AuthState 以 readonly discriminated union 區分 checking／signed-out／signed-in／error，signed-in 必有身分、error 必有錯誤代碼。
-- 錯誤：Application 定義穩定代碼，Infrastructure 轉譯外部錯誤，Presentation 才轉換成使用者文案。未知錯誤不直接洩漏外部原始訊息。
-- Repository、Strategy 等模式只在出現實際資料模型／多種演算法時採用。本次 Auth 不建立沒有實際用途的 Repository 或伺服器空殼。
-
-Interface 包含型別、生命週期、失敗／重試與副作用語意。packages 透過 package exports 公開介面，呼叫端與測試使用公開入口；只有 build-time 公開 key 驗證另提供 infrastructure/public-config 子入口。AuthSession 服務現有客戶端登入生命週期，不冒充後端 HTTP middleware。
-
-### 後端責任
-
-後端仍為既定的 Supabase 託管 Auth、Data API 與 PostgreSQL；沒有新增 NestJS、常駐 API、付費服務或尚無功能的分層目錄。
-
-- 既有 migration 保留且不重寫；資料表約束、Auth 所有權外鍵與 RLS 是後端強制規則，不由前端狀態代替。
-- 託管 Auth 驗證身分／憑證，Supabase Adapter 只是客戶端連接方式。繞過 UI 直接呼叫資料 API，仍須被後端拒絕越權。
-- 既有一般帳號／匿名 API 整合測試驗證資料隔離。新增 SQL schema／grants／RLS 契約及偽造 owner 案例另由 #58 交付；現有 isolation_probe 不替未來產品資料表背書。
-- 未增加正式產品資料或雲端部署；後續真正需要伺服器端 Use Case 時沿用內層契約，在後端入口組裝適合該執行環境的 Adapter，不能把帶持久瀏覽器 session 的 client 當成共用伺服器使用者。
-
-### 依賴限制
-
-各層有獨立 TypeScript 設定及公開入口。Oxlint 原生 no-restricted-imports 依檔案範圍限制：Domain 不引用外層／平台，Application 不引用 Infrastructure／平台，Infrastructure 不引用 UI，Presentation 不引用具體基礎設施；產品碼不得反向引用 tests。使用 pnpm lint／pnpm check 驗證，不新增自訂依賴掃描器。這是 import 路徑檢查，不能代替後端 RLS 或人工架構審查。
-
-packages/shared-input 保留手機骨架的舊輸入預覽用途，不把其 1–80 字預覽規則當成正式主題規則，也不為架構重整改變產品決策。
-
-## 測試與 CI
-
-| 驗證 | 位置／命令 |
-|---|---|
-| Domain 純規則、Application 流程／注入時鐘、Infrastructure 設定、既有 CLI 行為 | tests/unit、tests/integration/cli；pnpm test |
-| 各層獨立型別 | pnpm typecheck:layers |
-| 一般帳號／匿名的權限 | pnpm db:verify-isolation |
-| 真實瀏覽器登入、重開、登出及失敗 | pnpm test:web-auth |
-
-本機統一品質入口為 pnpm check；Quality workflow 在 pull request／手動觸發時執行同一入口，不啟動 Supabase。既有 Local data isolation / verify-isolation workflow 共用一次本機 Supabase，執行兩次 RLS 與 Web Auth E2E，最後清理。新增後端契約及整合 workflow 更名另由 #58／PR #61 交付。
-
-測試仍放根目錄 tests，依層與驗證種類組織，不與一般程式並排。Mock 遵守 Ports 的相同失敗語意；真實 Supabase／資料庫與 E2E 另外確認 Adapter 及後端契約。舊驗收紀錄是當時版本，現行操作查[本機開發](development.md)。Commit／PR 規範見[開發流程](workflow.md)。
+系統邊界、四層責任、依賴方向、實際目錄、Auth 流程、後端信任邊界、新功能放置方式與測試／CI 對照，統一維護在[架構與開發參考](architecture.md)。本文件維護 coding style 與測試組織規則，不重複架構正文。

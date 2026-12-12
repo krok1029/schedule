@@ -6,11 +6,11 @@
 
 ## 從這裡開始
 
-| 你想知道 | 閱讀入口 |
-|---|---|
-| 產品要做什麼、目前做到哪 | [產品與進度](docs/product.md) |
-| 程式怎麼設計、環境怎麼跑 | [設計指南](docs/design-guide.md) → [本機開發](docs/development.md) |
-| 如何協作、提交與驗收 | [開發流程](docs/workflow.md) |
+| 你想知道                 | 閱讀入口                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 產品要做什麼、目前做到哪 | [產品與進度](docs/product.md)                                                                               |
+| 程式怎麼設計、環境怎麼跑 | [架構與開發參考](docs/architecture.md) → [設計指南](docs/design-guide.md) → [本機開發](docs/development.md) |
+| 如何協作、提交與驗收     | [開發流程](docs/workflow.md)                                                                                |
 
 其他資料按需從[文件入口](docs/README.md)查找，不必先讀完全部文件。正式需求與進度以 [GitHub Issues](https://github.com/krok1029/schedule/issues) 為準；舊討論不作為現行規格。
 
