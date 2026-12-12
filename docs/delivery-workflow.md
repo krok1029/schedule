@@ -15,7 +15,7 @@
 
 實作時同步更新該功能必要的使用說明、規則或驗證紀錄；驗收證據寫在同一 PR。合併後不為補寫驗證紀錄另開 PR，也不以重跑整套檢查作為 ticket 關閉的固定關卡。若合併後發現實際整合問題，記錄並另行修正；spec 與 milestone 仍依各自的整體驗收判定。
 
-產品 spec 的正文放 `docs/specs/`；milestone/spec 索引見 [specs/README](specs/README.md)。repo 為 [krok1029/schedule](https://github.com/krok1029/schedule)，已依使用者指示建立為公開；六份 spec 與 23 張 tickets 已發布，ticket PR 進度以 GitHub 為準。
+未發布 spec 草稿放 `docs/specs/`；已發布 spec 正文以 GitHub issue 為準，本機保留來源索引；milestone/spec 索引見 [specs/README](specs/README.md)。repo 為 [krok1029/schedule](https://github.com/krok1029/schedule)，已依使用者指示建立為公開；六份 spec 與 23 張 tickets 已發布，ticket PR 進度以 GitHub 為準。
 
 ## 如何切出獨立 ticket
 
@@ -29,7 +29,7 @@
 ## 真實來源與連結
 
 - Milestone：目標與整體驗收以 `docs/roadmap.md` 為準，遠端 milestone 留摘要與連結。
-- Spec：規則與 AC 編號以 repo 內 spec 為準；追蹤 issue 如有建立，只負責子票列表與導覽，不複製整份規格。
+- Spec：發布前以 repo 草稿為準；發布後以 GitHub issue 的正文、AC 與已確認 comments 為準，本機只維護摘要／來源索引，不雙邊維護正文。遇到矛盾先釐清，不以歷史文件覆蓋最新已確認決策。
 - Ticket：尚無遠端 repo 時使用 `docs/tasks/<ID>.md` 草稿；建立 issue 後，issue 作為狀態、執行紀錄、驗收證據與 PR 連結的真實來源。本機草稿保留 issue URL 與遷移說明，不再雙邊更新狀態。
 - PR：寫 ticket issue URL／編號、spec 路徑與驗收 AC 編號、milestone、變更結果、實際驗證與限制。不得填假的 issue／PR 編號或宣稱文件已在 GitHub 生效。
 - Ticket ID 保持穩定，與 issue 編號分開，例如 `PILOT-001` 對應之後取得的真實 issue URL；不預先分配 GitHub 編號。
