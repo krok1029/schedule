@@ -1,10 +1,21 @@
-import { afterEach, expect, it, vi } from "vitest";
-
 import {
-  AuthStore,
+  AuthSession,
+  AuthFailure,
   type AuthGateway,
   type Identity,
-} from "../../../../apps/web/src/auth/auth-store";
+  type AuthClock,
+} from "@schedule/application";
+import { afterEach, expect, it, vi } from "vitest";
+const clock: AuthClock = {
+  nowMs: () => Date.now(),
+  after(ms, callback) {
+    const id = setTimeout(callback, ms);
+    return () => {
+      clearTimeout(id);
+    };
+  },
+  defer: (callback) => queueMicrotask(callback),
+};
 const user: Identity = { id: "a", email: "a@example.invalid", expiresAt: 4_000_000_000 };
 const cleanups: Array<() => void> = [];
 afterEach(() => {
@@ -23,7 +34,7 @@ function setup() {
     }),
   };
   const clear = vi.fn();
-  const store = new AuthStore(gateway, clear);
+  const store = new AuthSession(gateway, clear, clock);
   cleanups.push(store.start());
   return { gateway, store, clear, event: (out: boolean) => event(out) };
 }
@@ -71,7 +82,11 @@ it("should hide protected data on network failure and recover only after verific
   await tick();
   vi.mocked(gateway.current).mockRejectedValueOnce(new Error("network unavailable"));
   await store.check();
-  expect(store.getSnapshot()).toMatchObject({ status: "error", user: null });
+  expect(store.getSnapshot()).toMatchObject({
+    status: "error",
+    user: null,
+    failure: "unavailable",
+  });
   await store.check();
   expect(store.getSnapshot().status).toBe("signed-in");
 });
@@ -106,11 +121,54 @@ it("should check again at token expiry rather than leave protected UI open", asy
 it("should report failed login and never show a success state", async () => {
   const { store, gateway } = setup();
   await tick();
-  vi.mocked(gateway.signIn).mockRejectedValue(new Error("invalid credentials"));
+  vi.mocked(gateway.signIn).mockRejectedValue(new AuthFailure("invalid-credentials"));
   await store.signIn("a@example.invalid", "wrong");
   expect(store.getSnapshot()).toMatchObject({
     status: "signed-out",
     user: null,
-    message: "invalid credentials",
+    failure: "invalid-credentials",
+  });
+});
+
+it("uses the injected clock to close access exactly at expiration", async () => {
+  let now = 2000;
+  let expire: () => void = () => {};
+  const cancel = vi.fn();
+  const after = vi.fn((_delay: number, callback: () => void) => {
+    expire = callback;
+    return cancel;
+  });
+  const controlledClock: AuthClock = { nowMs: () => now, after, defer: (callback) => callback() };
+  const gateway: AuthGateway = {
+    current: vi.fn(async () => ({ ...user, expiresAt: 3 })),
+    signIn: vi.fn(async () => {}),
+    signOut: vi.fn(async () => {}),
+    subscribe: () => () => {},
+  };
+  const session = new AuthSession(gateway, vi.fn(), controlledClock);
+  cleanups.push(session.start());
+  await tick();
+  expect(session.getSnapshot().status).toBe("signed-in");
+  expect(after).toHaveBeenCalledWith(1000, expect.any(Function));
+  now = 3000;
+  expire();
+  await tick();
+  expect(session.getSnapshot()).toMatchObject({
+    status: "error",
+    user: null,
+    failure: "session-expired",
+  });
+  expect(cancel).toHaveBeenCalled();
+});
+
+it("rejects invalid input before invoking the external gateway", async () => {
+  const { store, gateway } = setup();
+  await tick();
+  await store.signIn("invalid", "password");
+  expect(gateway.signIn).not.toHaveBeenCalled();
+  expect(store.getSnapshot()).toMatchObject({
+    status: "signed-out",
+    user: null,
+    failure: "invalid-email",
   });
 });

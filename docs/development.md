@@ -25,6 +25,7 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 |---|---|
 | `pnpm check` | 行數、測試目錄、格式、lint、Web／手機／測試型別、Vitest、網頁建置、Android bundle |
 | `pnpm check:test-layout` | 驗證測試案例／設定留在根目錄 tests，不與一般程式混放 |
+| `pnpm typecheck:layers` | Domain／Application／Infrastructure 的獨立型別檢查 |
 | `pnpm typecheck:tests` | 單獨檢查測試 TypeScript，包含測試設定與 E2E |
 | `pnpm format` | 格式化受管程式與設定 |
 | `pnpm db:start` / `pnpm db:stop` | Docker 啟動後啟停本機 Supabase；stop 保留本機資料 |
@@ -48,4 +49,4 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 
 ## Quality CI
 
-Quality workflow 在 pull request／手動觸發時執行 `pnpm check`，與需 Supabase 的整合測試分開。架構 import 限制由 Oxlint 原生規則執行；四層目錄須先由 #60 合併，本 PR 保持 draft 至更新 main 並完成驗證。
+Quality workflow 在 pull request／手動觸發時執行 `pnpm check`，與需 Supabase 的整合測試分開。架構 import 限制由 Oxlint 原生規則執行，涵蓋已合併的四層 Auth 目錄；分層型別另外由 `pnpm typecheck:layers` 驗證。

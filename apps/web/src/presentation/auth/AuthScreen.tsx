@@ -1,16 +1,17 @@
+import type { AuthSession } from "@schedule/application";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
-import type { AuthStore } from "./auth-store";
+import { authMessage } from "./auth-message";
 
-export function AuthScreen({ store }: { store: AuthStore }) {
-  const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
+export function AuthScreen({ session }: { session: AuthSession }) {
+  const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  useEffect(() => store.start(), [store]);
+  useEffect(() => session.start(), [session]);
   useEffect(() => {
     const check = () => {
       if (document.visibilityState === "visible") {
-        void store.check();
+        void session.check();
       }
     };
     window.addEventListener("focus", check);
@@ -19,12 +20,12 @@ export function AuthScreen({ store }: { store: AuthStore }) {
       window.removeEventListener("focus", check);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [store]);
+  }, [session]);
   function submit(event: FormEvent) {
     event.preventDefault();
     const secret = password;
     setPassword("");
-    void store.signIn(email, secret);
+    void session.signIn(email, secret);
   }
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-12">
@@ -35,14 +36,14 @@ export function AuthScreen({ store }: { store: AuthStore }) {
       <section className="mt-8 rounded-2xl border border-stone-300 bg-white p-6">
         {state.status === "signed-in" ? (
           <>
-            <p className="break-all text-stone-600">{state.user?.email}</p>
+            <p className="break-all text-stone-600">{state.user.email}</p>
             <h2 className="mt-6 text-xl font-semibold">主題工作區</h2>
             <p className="mt-3 leading-relaxed text-stone-600">歡迎回來。主題與筆記功能準備中。</p>
             <button
               type="button"
               className="mt-6 rounded-lg border border-stone-400 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"
               onClick={() => {
-                void store.signOut();
+                void session.signOut();
               }}
             >
               登出
@@ -54,9 +55,9 @@ export function AuthScreen({ store }: { store: AuthStore }) {
               <p role="status">正在確認登入狀態…</p>
             ) : (
               <>
-                {state.message && (
+                {state.failure && (
                   <p role="alert" className="mb-5 text-red-700">
-                    {state.message}
+                    {authMessage(state.failure)}
                   </p>
                 )}
                 {state.status === "error" && (
@@ -64,7 +65,7 @@ export function AuthScreen({ store }: { store: AuthStore }) {
                     type="button"
                     className="mb-6 underline"
                     onClick={() => {
-                      void store.check();
+                      void session.check();
                     }}
                   >
                     重試連線

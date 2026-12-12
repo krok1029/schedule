@@ -17,7 +17,7 @@
 ## 有需要才查
 
 - [CONTEXT.md](../CONTEXT.md)：領域詞彙，避免同詞不同義。
-- [架構決策 ADR](adr/0001-supabase-free-backend.md)：已採用且有取捨的決策，不取代設計指南。
+- 架構決策 ADR：[Supabase 後端](adr/0001-supabase-free-backend.md)、[四層架構](adr/0002-layered-architecture.md)。保存取捨理由，不重複設計指南。
 - [驗收紀錄](verification/README.md)：查某次交付的版本、命令、結果與限制。
 - [歷史封存](archive/README.md)：舊提案、訪談、遠期規劃與模板；追查原因時才讀。
 - `docs/agents/`：Agent 的 tracker／標籤／詞彙操作設定，日常使用不必閱讀。
