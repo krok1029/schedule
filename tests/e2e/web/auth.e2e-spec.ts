@@ -121,6 +121,12 @@ test("topic list isolates accounts and retries a failed read", async ({ page }) 
     });
     expect((await client.from("topics").select()).error).not.toBeNull();
     expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull();
+    const foreign = await admin.from("topics").select("id").eq("owner_id", other.id).single();
+    expect(foreign.error).toBeNull();
+    const denied = await client.functions.invoke("rename-topic", {
+      body: { ownerId: userId, topicId: foreign.data?.id, name: "越權" },
+    });
+    expect(denied.error?.context.status).toBe(404);
     expect((await client.from("topics").select("name")).data).toEqual([{ name: "閱讀" }]);
     expect(
       (await client.from("topics").insert({ owner_id: other.id, name: "偽造" })).error,
@@ -237,14 +243,17 @@ test("switch topics without stale responses, retry only the selected topic", asy
   await button("慢速").click();
   await expect(page.getByRole("status")).toHaveText("正在載入主題內容…");
   await expect.poll(() => reads).toBe(1);
+  const current = page
+    .getByRole("complementary")
+    .getByRole("button", { name: "目前", exact: true });
   const finished = page.waitForResponse((r) => r.url().includes("id=eq." + slow));
-  await button("目前").click();
+  await current.click();
   const heading = page.getByRole("heading", { name: "目前", exact: true });
   await expect(heading).toBeVisible();
   release();
   await finished;
-  await button("目前").click();
-  await expect(button("目前")).toHaveAttribute("aria-current", "true");
+  await current.click();
+  await expect(current).toHaveAttribute("aria-current", "true");
   await expect(heading).toBeVisible();
   await button("重試目標").click();
   await expect(page.getByRole("alert")).toContainText("重試目標");
@@ -254,4 +263,64 @@ test("switch topics without stale responses, retry only the selected topic", asy
   await button("重試").click();
   await expect(page.getByRole("heading", { name: "重試目標" })).toBeVisible();
   expect(reads).toBe(4);
+});
+
+test("rename in place, preserve order and switch only after success", async ({ page }) => {
+  const { data, error } = await admin
+    .from("topics")
+    .insert([
+      { owner_id: userId, name: "Book" },
+      { owner_id: userId, name: "下一個" },
+    ])
+    .select("id,name");
+  expect(error).toBeNull();
+  const id = data?.find((row) => row.name === "Book")?.id;
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "登入", exact: true }).click();
+  const list = page.getByRole("complementary");
+  const item = (name: string) => list.getByRole("button", { name, exact: true });
+  const heading = (name: string) => page.getByRole("heading", { name, exact: true });
+  const input = page.getByLabel("重新命名主題");
+  await item("Book").click();
+  const original = await list.getByRole("listitem").allTextContents();
+  await heading("Book").getByRole("button").click();
+  await expect(input).toBeFocused();
+  expect(
+    await input.evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd]),
+  ).toEqual([0, 4]);
+  await input.fill("取消修改");
+  await input.press("Escape");
+  await expect(heading("Book")).toBeVisible();
+  await heading("Book").getByRole("button").click();
+  await input.fill("下一個");
+  await item("下一個").click();
+  await expect(page.getByText(/已有同名/)).toBeVisible();
+  await expect(input).toHaveValue("下一個");
+  await expect(item("Book")).toHaveAttribute("aria-current", "true");
+  await input.fill("ＢＯＯＫ");
+  await input.press("Enter");
+  await expect(heading("ＢＯＯＫ")).toBeVisible();
+  await expect(list.getByRole("listitem")).toHaveText(
+    original.map((name) => (name === "Book" ? "ＢＯＯＫ" : name)),
+  );
+  await heading("ＢＯＯＫ").getByRole("button").click();
+  await input.fill("新名稱");
+  await page.route("**/functions/v1/rename-topic", (route) => route.fulfill({ status: 503 }));
+  await item("下一個").click();
+  await expect(page.getByText(/無法重新命名/)).toBeVisible();
+  await expect(input).toHaveValue("新名稱");
+  await expect(item("ＢＯＯＫ")).toHaveAttribute("aria-current", "true");
+  await page.unroute("**/functions/v1/rename-topic");
+  await item("下一個").click();
+  await expect(heading("下一個")).toBeVisible();
+  await item("新名稱").click();
+  await heading("新名稱").getByRole("button").click();
+  await input.fill("最後名稱");
+  await input.blur();
+  await expect(heading("最後名稱")).toBeVisible();
+  expect((await admin.from("topics").select("name").eq("id", id).single()).data).toEqual({
+    name: "最後名稱",
+  });
 });

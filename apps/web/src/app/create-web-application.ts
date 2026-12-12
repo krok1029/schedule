@@ -4,6 +4,7 @@ import {
   supabaseAuth,
   supabaseTopics,
   supabaseTopicDetail,
+  supabaseRenameTopic,
   supabaseCreateTopic,
   systemClock,
 } from "@schedule/infrastructure";
@@ -20,6 +21,7 @@ export function createWebApplication(
     topics: supabaseTopics(client),
     topicDetail: supabaseTopicDetail(client),
     createTopic: supabaseCreateTopic(client),
+    renameTopic: supabaseRenameTopic(client),
     auth: new AuthSession(supabaseAuth(client), clearAccountCache, systemClock),
   };
 }

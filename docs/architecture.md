@@ -31,12 +31,15 @@ flowchart TB
   Adapter --> Auth
   Reader --> API
   UI --> Create[useCreateTopic / TopicCreator] --> Edge[create-topic]
+  UI --> Rename[useRenameTopic / TopicRenamer] --> R[rename-topic]
+  R --> Auth
+  R --> API
   Edge --> Auth
   Edge --> API
   Test[本機／CI 整合測試] --> API
 ```
 
-Web 使用 RLS 讀取本人主題。一般帳號沒有直接寫入權。建立時由 create-topic Edge Function 向 Auth 驗證使用者，核對請求帳號，使用共用 Domain 規則重新驗證名稱，再以伺服器權限寫入經驗證的身分。資料庫以帳號及寬度、大小寫正規化的名稱建立唯一索引，防止並行重複。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
+Web 使用 RLS 讀取本人主題。一般帳號沒有直接寫入權。建立與重新命名分別由 create-topic 和 rename-topic Edge Function 向 Auth 驗證使用者，核對請求帳號，使用共用 Domain 規則重新驗證名稱，再以伺服器權限寫入經驗證的身分。改名以已驗證帳號與主題 ID 同時篩選，只更新名稱，保留原有排序。資料庫以帳號及寬度、大小寫正規化的名稱建立唯一索引，防止並行重複。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
 
 ## 四層與依賴方向
 
@@ -96,6 +99,7 @@ apps/
       topics/use-topic-list.ts       查詢、快取鍵與重試
       topics/CreateTopicDialog.tsx   建立彈窗
       topics/use-create-topic.ts      輸入驗證、送出與清單更新
+      topics/use-rename-topic.ts      改名草稿、成功後更新與切換
       auth/auth-message.ts           穩定錯誤代碼轉使用者文案
   mobile/                            Expo 輸入預覽骨架
 packages/
