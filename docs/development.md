@@ -29,6 +29,7 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 | `pnpm format` | 格式化受管程式與設定 |
 | `pnpm db:start` / `pnpm db:stop` | Docker 啟動後啟停本機 Supabase；stop 保留本機資料 |
 | `pnpm exec supabase migration up` | 套用本機 migration，不用 db reset 清除既有資料 |
+| `pnpm db:test-contract` | 本機 Supabase CLI／pgTAP 驗證 schema、grants、所有權與 RLS，transaction rollback |
 | `pnpm db:verify-isolation` | 本機一般帳戶／匿名 RLS 驗證，測後清理帳號及資料 |
 | `pnpm test:web-auth` | 需本機 Supabase 與已安裝 Chrome；獨立瀏覽器登入 E2E，自動建立／清理測試帳號 |
 | `pnpm budget:record <snapshot.json>` | 記錄可信用量快照；流程見[預算](agent-budget.md) |
@@ -45,3 +46,9 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 - 測試優先用隔離本機服務；管理者測試金鑰只存在可信任 Node 程序，不進前端。
 - 正式產品資料表必須在各自功能票建立 RLS／約束與整合測試，現有 isolation_probe 不能替所有未來表背書。
 - Supabase 資料與 Storage 檔案分開備份；實際還原策略在對應交付中驗證，不能把免費服務當成備份。
+
+## 後端契約驗證
+
+`tests/integration/supabase/schema.test.sql` 驗證既有 isolation_probe 的 schema、grants、所有權外鍵與 CRUD policies；一般帳號 API 測試另拒絕偽造 owner。現有 migration 不重寫，亦不新增正式產品表。未來產品資料表須各自補齊驗證。
+
+Integration tests workflow 沿用 verify-isolation job，一次啟動本機 Supabase 後執行 SQL 契約、兩次 RLS 與 Web Auth E2E，最後清理。本機 `pnpm check` 不包含這些需要服務的驗證。
