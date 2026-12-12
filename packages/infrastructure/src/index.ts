@@ -6,3 +6,4 @@ export {
   supabaseRenameTopic,
   supabaseCreateTopic,
 } from "./supabase-topics";
+export { supabaseNotes } from "./supabase-notes";
