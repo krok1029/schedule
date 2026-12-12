@@ -1,6 +1,6 @@
 # 設計指南
 
-本文件集中設計相關規則。**四層架構、依賴方向與既有 coding style 已由使用者確認；已以 Auth 落地並合併。** 產品功能仍暫停，不開始 #25；本機與 CI 通過不代表雲端已部署。
+本文件集中設計相關規則。**四層架構、依賴方向與既有 coding style 已由使用者確認；已以 Auth 落地並合併。** 本機與 CI 通過不代表雲端已部署。
 
 ## 已確認的底線
 
@@ -33,6 +33,12 @@ Oxfmt 版本依 package.json／lockfile 鎖定。根目錄 `.oxfmtrc.json` 明�
 其他格式選項目前沿用 Oxfmt 0.70.0 預設，不因開啟排序就視為已逐項確認；新增調整須明列。
 
 React 元件檔名使用 PascalCase 並與元件名稱對齊（如 App.tsx、AuthScreen.tsx），現有元件檔已完成對齊。main.tsx 是啟動入口，不是元件定義檔；一般工具、Hook 與測試檔不因此一律改為 PascalCase。if 必須加大括號並展開多行，由下方 curly 規則與 Oxfmt 組合執行。
+
+## Web 元件與 Hook
+
+依[依賴注入規則](architecture.md#web-功能的依賴注入)，同一功能放在 `presentation/<功能>/`。元件使用 PascalCase.tsx，功能 Hook 使用 use-小寫連字號.ts，匯出 use 開頭的 camelCase 函式。例如 topics/TopicList.tsx 搭配 topics/use-topic-list.ts。純展示元件不用另建 Hook。
+
+Oxlint 限制 presentation 下的 TSX 直接匯入 Application、application-context、TanStack 及既有的跨層禁用路徑。新增 override 時須保留原有禁用清單。審查時另查服務是否透過 Props、轉匯出或一般工具繞過邊界，以及帳號快取鍵和訂閱清理是否正確。
 
 ## Coding style：基礎 lint 規則（已確認並啟用）
 

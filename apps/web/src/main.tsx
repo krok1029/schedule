@@ -3,7 +3,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { createWebApplication } from "./app/create-web-application";
-import { App } from "./presentation/App";
+import { App, ServiceUnavailable } from "./presentation/App";
+import { ApplicationProvider } from "./presentation/application-context";
 
 import "./styles.css";
 
@@ -27,7 +28,13 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App auth={application.auth} />
+      {application ? (
+        <ApplicationProvider value={application}>
+          <App />
+        </ApplicationProvider>
+      ) : (
+        <ServiceUnavailable />
+      )}
     </QueryClientProvider>
   </StrictMode>,
 );

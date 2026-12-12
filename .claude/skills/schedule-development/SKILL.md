@@ -23,7 +23,7 @@ description: 在 Schedule Repo 新增、修改或重構產品功能及跨套件�
 
 | 變更內容                                | 目前落點與判斷                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------ |
-| 畫面、表單、草稿、錯誤文案              | apps/web/src/presentation；透過 Application 公開介面操作                       |
+| 畫面、表單、草稿、錯誤文案              | apps/web/src/presentation；透過功能 Hook 操作 Application 公開介面             |
 | 輸入契約、用例協調、穩定錯誤、必要 Port | packages/application；依賴 Domain，透過注入取得外部能力                        |
 | 與框架／平台無關的模型與純規則          | packages/domain；沒有純規則就不新增空檔案                                      |
 | Supabase SDK、連線設定、系統時間        | packages/infrastructure；實作 Port，轉換外部型別／錯誤                         |
@@ -57,21 +57,9 @@ const client = createAuthClient(import.meta.env.VITE_SUPABASE_URL, key);
 
 這些片段只示意責任邊界，不是可直接貼入新功能的完整範本；未定義變數由實際呼叫環境提供。
 
-### 公開介面與文案分層
+### Web 功能 Hook
 
-正確：畫面取得應用層狀態與錯誤代碼，再顯示文案；實作可對照 [AuthScreen](../../../apps/web/src/presentation/auth/AuthScreen.tsx) 與 [auth-message.ts](../../../apps/web/src/presentation/auth/auth-message.ts)。
-
-```ts
-import type { AuthSession } from "@schedule/application";
-```
-
-反例：Presentation 跨過應用層，直接依賴 Adapter，或深層引用另一套件 src。
-
-```ts
-// apps/web/src/presentation/...：不要這樣做。
-import { supabaseAuth } from "@schedule/infrastructure";
-import type { AuthState } from "../../../../../packages/application/src/auth/ports";
-```
+遵循[依賴注入規則](../../../docs/architecture.md#web-功能的依賴注入)。以 [useAuth](../../../apps/web/src/presentation/auth/use-auth.ts) 和 [useTopicList](../../../apps/web/src/presentation/topics/use-topic-list.ts) 為範例，元件只呼叫功能 Hook，禁止直接取得服務或透過 Props 傳服務。
 
 本 Repo 尚無已交付的共用 Design System 套件；先確認現有元件與樣式，不捏造內部元件、Figma token 或 API／OpenAPI 規格。
 

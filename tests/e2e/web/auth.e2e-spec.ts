@@ -64,6 +64,7 @@ test("login, restart, logout, failures and rejected credentials protect the work
   await page.getByRole("button", { name: "登入", exact: true }).click();
   await expect(page.getByRole("heading", { name: "主題工作區" })).toBeVisible();
 
+  await expect(page.getByText("尚無主題")).toBeVisible();
   // Preserve only the public browser's localStorage across an actual browser process restart.
   // State remains in memory and is never written to test artifacts.
   const storageState = await page.context().storageState();
@@ -94,4 +95,54 @@ test("login, restart, logout, failures and rejected credentials protect the work
   await page.reload();
   await expect(page.getByRole("alert")).toContainText("登入已失效");
   await expect(page.getByText("主題工作區")).toHaveCount(0);
+});
+
+test("topic list isolates accounts and retries a failed read", async ({ page }) => {
+  const second = await admin.auth.admin.createUser({
+    email: "other-" + email,
+    password,
+    email_confirm: true,
+  });
+  const other = second.data.user;
+  if (!other) {
+    throw new Error("Missing second test user");
+  }
+  try {
+    const seed = await admin.from("topics").insert([
+      { owner_id: userId, name: "閱讀" },
+      { owner_id: other.id, name: "私人主題" },
+    ]);
+    expect(seed.error).toBeNull();
+    const client = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    expect((await client.from("topics").select()).error).not.toBeNull();
+    expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull();
+    expect((await client.from("topics").select("name")).data).toEqual([{ name: "閱讀" }]);
+    expect(
+      (await client.from("topics").insert({ owner_id: other.id, name: "偽造" })).error,
+    ).not.toBeNull();
+    await page.goto("http://127.0.0.1:4173/");
+    async function login(address: string) {
+      await page.getByLabel("Email").fill(address);
+      await page.getByLabel("密碼", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "登入", exact: true }).click();
+    }
+    await page.route("**/rest/v1/topics**", (route) =>
+      route.fulfill({ status: 403, json: { message: "Read denied" } }),
+    );
+    await login(email);
+    await expect(page.getByText("無法載入主題")).toBeVisible();
+    await expect(page.getByText("尚無主題")).toHaveCount(0);
+    await page.unroute("**/rest/v1/topics**");
+    await page.getByRole("button", { name: "重試" }).click();
+    await expect(page.getByRole("listitem")).toHaveText(["閱讀"]);
+    await page.reload();
+    await expect(page.getByRole("listitem")).toHaveText(["閱讀"]);
+    await page.getByRole("button", { name: "登出" }).click();
+    await login("other-" + email);
+    await expect(page.getByRole("listitem")).toHaveText(["私人主題"]);
+  } finally {
+    expect((await admin.auth.admin.deleteUser(other.id)).error).toBeNull();
+  }
 });
