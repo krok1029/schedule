@@ -11,6 +11,15 @@ importers:
       '@playwright/test':
         specifier: 1.66.0
         version: 1.66.0
+      '@schedule/application':
+        specifier: workspace:*
+        version: link:packages/application
+      '@schedule/domain':
+        specifier: workspace:*
+        version: link:packages/domain
+      '@schedule/infrastructure':
+        specifier: workspace:*
+        version: link:packages/infrastructure
       '@supabase/supabase-js':
         specifier: 2.117.2
         version: 2.117.2
@@ -66,12 +75,12 @@ importers:
 
   apps/web:
     dependencies:
-      '@schedule/shared-input':
+      '@schedule/application':
         specifier: workspace:*
-        version: link:../../packages/shared-input
-      '@supabase/supabase-js':
-        specifier: 2.117.2
-        version: 2.117.2
+        version: link:../../packages/application
+      '@schedule/infrastructure':
+        specifier: workspace:*
+        version: link:../../packages/infrastructure
       '@tanstack/react-query':
         specifier: 5.104.0
         version: 5.104.0(react@19.3.0)
@@ -81,9 +90,6 @@ importers:
       react-dom:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
-      zod:
-        specifier: 4.6.5
-        version: 4.6.5
     devDependencies:
       '@tailwindcss/vite':
         specifier: 4.3.3
@@ -100,6 +106,32 @@ importers:
       tailwindcss:
         specifier: 4.3.3
         version: 4.3.3
+
+  packages/application:
+    dependencies:
+      '@schedule/domain':
+        specifier: workspace:*
+        version: link:../domain
+      zod:
+        specifier: 4.6.5
+        version: 4.6.5
+
+  packages/domain: {}
+
+  packages/infrastructure:
+    dependencies:
+      '@schedule/application':
+        specifier: workspace:*
+        version: link:../application
+      '@schedule/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@supabase/supabase-js':
+        specifier: 2.117.2
+        version: 2.117.2
+      zod:
+        specifier: 4.6.5
+        version: 4.6.5
 
   packages/shared-input:
     dependencies:
