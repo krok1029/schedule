@@ -38,4 +38,4 @@ Agent 細節：[Issue tracker](docs/agents/issue-tracker.md)、[triage labels](d
 
 ## Repo Skill
 
-新增／重構功能、調整跨套件介面或審查這類變更時，使用 [schedule-development](.claude/skills/schedule-development/SKILL.md)。Skill 提供任務步驟與正反範例，正式架構、coding style 與交付規則仍以現行指南為準；不因此啟動暫停的功能開發。
+開始新增、修改或重構產品功能及跨套件介面前，先讀取並套用 [schedule-development](.agents/skills/schedule-development/SKILL.md)，不需要使用者每次重複指定。純 PR 審查、Git 或文件任務不自動套用；使用者明確要求時仍可讀取相關內容。Skill 提供開發步驟與正反範例，正式架構、coding style 與交付規則仍以現行指南為準，不因此啟動暫停的功能開發。

@@ -1,9 +1,9 @@
 ---
 name: schedule-development
-description: 在 Schedule Repo 新增或重構功能、調整跨套件介面，或審查這類變更時，依現有四層架構與 Supabase 契約決定程式位置、依賴及驗證方式。
+description: 在 Schedule Repo 新增、修改或重構產品功能及跨套件介面時，依四層架構與 Supabase 契約決定最小實作位置、依賴與驗證方式；純 PR 審查、Git 或文件任務不自動套用。
 ---
 
-# Schedule 架構開發與審查
+# Schedule 功能開發
 
 讓變更沿用已落地的責任邊界，以真實功能與驗收決定需要哪些檔案。這不是通用 DDD 骨架生成器；不要為每張 ticket 自動建立 entities／repositories／use-cases／UI 全套目錄。
 
@@ -12,7 +12,7 @@ description: 在 Schedule Repo 新增或重構功能、調整跨套件介面，�
 以本檔所在目錄解析下列相對路徑；來源檔不存在時先查 Git／目前 checkout，不猜測內容。
 
 - 先讀根目錄 [AGENTS.md](../../../AGENTS.md) 與使用者當前任務；規格／AC／comments 依 GitHub 真實 ticket 及父 spec。
-- 從[文件入口](../../../docs/README.md)取得現行架構參考，再讀[設計指南](../../../docs/design-guide.md)的 coding style。獨立架構文件若尚未出現在入口，四層規範仍在設計指南；不要引用未合併分支作為基底。
+- 讀[架構與開發參考](../../../docs/architecture.md)與[設計指南](../../../docs/design-guide.md)中受任務影響的部分；[文件入口](../../../docs/README.md)提供其他現行來源。不要引用未合併分支作為基底。
 - 執行驗證時查[本機開發](../../../docs/development.md)與根目錄 package.json；交付時查[開發流程](../../../docs/workflow.md)。不要在此維護另一份命令或預算政策。
 
 本 Skill 不授權開始暫停的產品票、改寫規格、安裝新服務或合併／發布。若任務只是說明現有架構，讀必要來源後回答，不生成程式；文件／Git 操作也不因此變成功能開發。
@@ -75,9 +75,9 @@ import type { AuthState } from "../../../../../packages/application/src/auth/por
 
 本 Repo 尚無已交付的共用 Design System 套件；先確認現有元件與樣式，不捏造內部元件、Figma token 或 API／OpenAPI 規格。
 
-## 審查與驗證
+## 驗證開發結果
 
-審查任務先讀實際 diff 與 ticket，再追蹤受影響的呼叫端；沒有要求修正時只報告有依據的問題，不順手改程式。區分「違反既定規則」與「可選的未來改善」，不要為了套模式提出整包重構。
+依 ticket 的可觀察行為與受影響呼叫端驗證結果。只為這次功能需要的規則與失敗模式補測，不把開發任務擴成整個 Repo 的審查或全面重構。
 
 依變更選擇驗證：
 
@@ -89,4 +89,4 @@ import type { AuthState } from "../../../../../packages/application/src/auth/por
 
 測試、設定與測試 helper 留在根目錄 tests；不新增平行規則掃描器來重做現有 lint。未執行或需外部環境的檢查如實列出。
 
-交付前確認 diff 只含該票的完整變更。將可獨立審查的重構、後端契約與 CI 工作分開；必要測試／文件仍跟著對應實作，不把拆分變成重複的堆疊 diff。PR 用具體問題與結果開頭，記錄實際驗證與限制；依現有流程由使用者決定合併。
+完成時說明實際改動、驗證結果與剩餘限制；commit／PR 依[開發流程](../../../docs/workflow.md)辦理。本 Skill 只負責功能開發及其必要驗證，不提供獨立 PR 審查或交付生成流程。
