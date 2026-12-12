@@ -35,3 +35,7 @@
 只維護一份規則正文，按需使用[文件入口](docs/README.md)。新詞彙確認後寫 CONTEXT.md；有真實重大取捨才寫 ADR。已確認的四層依賴與原生 lint 限制依[架構與開發參考](docs/architecture.md)；尚未細化的產品功能不因重構而自動授權。
 
 Agent 細節：[Issue tracker](docs/agents/issue-tracker.md)、[triage labels](docs/agents/triage-labels.md)、[domain docs](docs/agents/domain.md)。已發布票的舊對照僅見[封存索引](docs/archive/planning/ticket-index.md)，不要雙邊維護進度。
+
+## Repo Skill
+
+開始新增、修改或重構產品功能及跨套件介面前，先讀取並套用 [schedule-development](.agents/skills/schedule-development/SKILL.md)，不需要使用者每次重複指定。純 PR 審查、Git 或文件任務不自動套用；使用者明確要求時仍可讀取相關內容。Skill 提供開發步驟與正反範例，正式架構、coding style 與交付規則仍以現行指南為準，不因此啟動暫停的功能開發。
