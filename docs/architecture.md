@@ -191,6 +191,8 @@ sequenceDiagram
 
 [NoteEditor](../apps/web/src/presentation/notes/NoteEditor.tsx) 在開啟筆記時先用 [文件契約](../apps/web/src/presentation/notes/note-document.ts) 檢查節點、屬性與 ID 唯一性。未知格式會停止編輯，以免舊版介面忽略節點後覆寫原稿。擴充區塊時須一併更新編輯器擴充套件、ID 適用類型、讀取契約與重開測試。區塊 ID 只在單份文件內識別內容，資料庫仍以整份筆記檢查版本。手機端需要另行驗證編輯介面與文件相容性。
 
+[文字格式](../apps/web/src/presentation/notes/note-text.ts) 只接受粗體、斜體與不含帳密的絕對 HTTP／HTTPS 連結，開啟外部頁面時隔離來源視窗。貼上 HTML 時先放進不載入資源的 template，再用白名單重建文字、格式和清單屬性，不傳入原始 HTML、圖片、附件或事件處理程式。直接提交的 JSON 重開時仍須通過文件契約。
+
 ## 後續功能怎麼接進來
 
 以「保存主題筆記」作為放置方式示意，實際欄位、錯誤、衝突行為與名稱都由該 ticket 決定：

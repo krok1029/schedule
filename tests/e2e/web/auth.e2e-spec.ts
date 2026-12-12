@@ -382,6 +382,105 @@ test("count own topics, reveal clipped names and open a duplicate without anothe
   ).toBe(count + 1);
 });
 
+test("format text, filter pasted resources and reject unsafe saved links", async ({ page }) => {
+  const name = "格式測試";
+  const topicRow = await admin
+    .from("topics")
+    .insert({ owner_id: userId, name })
+    .select("id")
+    .single();
+  expect(topicRow.error).toBeNull();
+  const external: string[] = [];
+  await page.route("https://asset.invalid/**", (route) => {
+    external.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("登入").click();
+  await button(name).click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await editor.click();
+  await page.keyboard.insertText("文字");
+  await editor.press("ControlOrMeta+a");
+  await button("粗體").click();
+  await button("斜體").click();
+  await button("新增連結").click();
+  const input = page.getByLabel("連結網址");
+  await input.fill("javascript:alert(1)");
+  await button("套用").click();
+  await expect(page.getByRole("alert")).toContainText("HTTPS");
+  await input.fill("https://example.com/one");
+  await button("套用").click();
+  await expect(editor.locator("a")).toHaveAttribute("href", "https://example.com/one");
+  await button("修改連結").click();
+  await input.fill("https://example.com/two");
+  await button("套用").click();
+  await button("儲存筆記").click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  await page.reload();
+  await button(name).click();
+  await expect(editor.locator("a")).toHaveAttribute("href", "https://example.com/two");
+  await expect(editor.locator("strong em")).toHaveText("文字");
+  await editor.click();
+  await editor.press("ControlOrMeta+a");
+  await button("移除連結").click();
+  await button("粗體").click();
+  await button("斜體").click();
+  await expect(editor.locator("strong,em,a")).toHaveCount(0);
+  await editor.evaluate((node) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File(["file"], "test.pdf", { type: "application/pdf" }));
+    clipboardData.setData(
+      "text/html",
+      `<p><strong>粗</strong><i>斜</i><a href="https://example.org/" onclick="document.title='unsafe'">安全</a>
+      <a href="jav&#x61;script:alert(1)">文字</a><script>document.title='unsafe'</script>
+      <img src="https://asset.invalid/image" onerror="document.title='unsafe'">
+      <iframe src="https://asset.invalid/frame"></iframe><span style="background:url(https://asset.invalid/x)">尾</span></p>`,
+    );
+    node.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(editor.locator("strong")).toHaveText("粗");
+  await expect(editor.locator("em")).toHaveText("斜");
+  await expect(editor.locator("a")).toHaveAttribute("href", "https://example.org/");
+  await expect(editor.locator("[onclick],img,iframe,script,object")).toHaveCount(0);
+  await expect(page).not.toHaveTitle("unsafe");
+  await button("儲存筆記").click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  const unsafe = {
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        attrs: { id: randomUUID() },
+        content: [
+          {
+            type: "text",
+            text: "unsafe",
+            marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }],
+          },
+        ],
+      },
+    ],
+  };
+  const result = await admin
+    .from("topic_notes")
+    .update({ document: unsafe })
+    .eq("topic_id", topicRow.data?.id)
+    .select("topic_id")
+    .single();
+  expect(result.error).toBeNull();
+  await page.reload();
+  await button(name).click();
+  await expect(page.getByRole("alert")).toContainText("無法開啟這份筆記");
+  await expect(editor).toHaveCount(0);
+  expect(external).toEqual([]);
+});
+
 test("note paragraphs keep their identity after a failed save, retry and reload", async ({
   page,
 }) => {

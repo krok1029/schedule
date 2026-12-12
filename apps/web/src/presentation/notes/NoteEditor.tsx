@@ -7,7 +7,10 @@ import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useState } from "react";
 
+import { FormatMenu } from "./FormatMenu";
 import { noteDocument } from "./note-document";
+import { inlineFormatting } from "./note-format";
+import { cleanPaste } from "./note-paste";
 
 const extensions = [
   Document,
@@ -15,6 +18,7 @@ const extensions = [
   Text,
   UniqueID.configure({ types: ["paragraph"] }),
   Placeholder.configure({ placeholder: "點一下，開始寫筆記…" }),
+  ...inlineFormatting,
 ];
 
 type NoteEditorProps = {
@@ -63,6 +67,14 @@ function EditableNote({
       handleDOMEvents: {
         paste(view, event) {
           event.preventDefault();
+          const html = event.clipboardData?.getData("text/html");
+          if (html) {
+            const cleaned = cleanPaste(html);
+            if (cleaned) {
+              view.pasteHTML(cleaned, event);
+            }
+            return true;
+          }
           const value = event.clipboardData?.getData("text/plain");
           if (value) {
             view.pasteText(value, event);
@@ -77,9 +89,12 @@ function EditableNote({
     },
   });
   return (
-    <EditorContent
-      editor={editor}
-      className="[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-stone-500 [&_.is-editor-empty]:before:content-[attr(data-placeholder)]"
-    />
+    <>
+      {editor && <FormatMenu editor={editor} />}
+      <EditorContent
+        editor={editor}
+        className="[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-stone-500 [&_.is-editor-empty]:before:content-[attr(data-placeholder)]"
+      />
+    </>
   );
 }
