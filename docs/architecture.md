@@ -39,7 +39,7 @@ flowchart TB
   Test[本機／CI 整合測試] --> API
 ```
 
-Web 使用 RLS 讀取本人主題。一般帳號沒有直接寫入權。建立與重新命名分別由 create-topic 和 rename-topic Edge Function 向 Auth 驗證使用者，核對請求帳號，使用共用 Domain 規則重新驗證名稱，再以伺服器權限寫入經驗證的身分。改名以已驗證帳號與主題 ID 同時篩選，只更新名稱，保留原有排序。資料庫以帳號及寬度、大小寫正規化的名稱建立唯一索引，防止並行重複。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
+Web 使用 RLS 讀取本人主題。建立遇到同名時，以使用者身分呼叫 existing_topic_id，沿用唯一索引的名稱比較規則，僅回傳本人的主題 ID。一般帳號沒有直接寫入權。建立與重新命名分別由 create-topic 和 rename-topic Edge Function 向 Auth 驗證使用者，核對請求帳號，使用共用 Domain 規則重新驗證名稱，再以伺服器權限寫入經驗證的身分。改名以已驗證帳號與主題 ID 同時篩選，只更新名稱，保留原有排序。資料庫以帳號及寬度、大小寫正規化的名稱建立唯一索引，防止並行重複。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
 
 ## 四層與依賴方向
 
