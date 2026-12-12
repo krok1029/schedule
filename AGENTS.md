@@ -1,12 +1,12 @@
 # Schedule Agent 入口
 
-本檔適用全儲存庫。使用者最新指示優先。**目前功能開發暫停；本批依使用者授權完成前後端分層重構及對應驗證，不開始 #25。**
+本檔適用全儲存庫。使用者最新指示優先。**目前功能開發暫停；四層 Auth、後端契約與架構 lint／CI 已合併；現行架構依文件入口閱讀，不開始 #25。**
 
 ## 開工只讀必要內容
 
 1. [README](README.md)：目前狀態及閱讀入口。
 2. [領域詞彙](CONTEXT.md)、當前 GitHub ticket 與父 spec 的完整正文／comments。
-3. 修改程式前讀[設計指南](docs/design-guide.md)；環境與命令查[本機開發](docs/development.md)，交付查[開發流程](docs/workflow.md)，記帳查[預算](docs/agent-budget.md)。
+3. 修改程式前讀[架構與開發參考](docs/architecture.md)及[設計指南](docs/design-guide.md)；環境與命令查[本機開發](docs/development.md)，交付查[開發流程](docs/workflow.md)，記帳查[預算](docs/agent-budget.md)。
 
 已發布規格以 GitHub 為正式來源；歷史封存及驗收紀錄不是現行產品契約。2026-12-05 起以 [Spec #6](https://github.com/krok1029/schedule/issues/6) 取代舊核心流程，Q01–Q20 及拆票順序見正文；不沿用手填分鐘、強制補記、下一步欄位或 Google OAuth 首發方向。
 
@@ -32,7 +32,7 @@
 
 ## 文件與操作設定
 
-只維護一份規則正文，按需使用[文件入口](docs/README.md)。新詞彙確認後寫 CONTEXT.md；有真實重大取捨才寫 ADR。已確認的四層依賴依設計指南；原生 lint 限制另由 #59 交付；尚未細化的產品功能不因重構而自動授權。
+只維護一份規則正文，按需使用[文件入口](docs/README.md)。新詞彙確認後寫 CONTEXT.md；有真實重大取捨才寫 ADR。已確認的四層依賴與原生 lint 限制依[架構與開發參考](docs/architecture.md)；尚未細化的產品功能不因重構而自動授權。
 
 Agent 細節：[Issue tracker](docs/agents/issue-tracker.md)、[triage labels](docs/agents/triage-labels.md)、[domain docs](docs/agents/domain.md)。已發布票的舊對照僅見[封存索引](docs/archive/planning/ticket-index.md)，不要雙邊維護進度。
 
