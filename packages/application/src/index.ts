@@ -15,3 +15,8 @@ export type TopicDetailReader = (
   ownerId: string,
   id: string,
 ) => Promise<{ id: string; name: string }>;
+export type TopicRenamer = (
+  ownerId: string,
+  topicId: string,
+  name: string,
+) => ReturnType<TopicCreator>;

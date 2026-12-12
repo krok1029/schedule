@@ -1,4 +1,9 @@
-import type { TopicReader, TopicCreator, TopicDetailReader } from "@schedule/application";
+import type {
+  TopicReader,
+  TopicCreator,
+  TopicRenamer,
+  TopicDetailReader,
+} from "@schedule/application";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -53,5 +58,18 @@ export function supabaseTopicDetail(client: SupabaseClient): TopicDetailReader {
       throw new Error("topic-detail-failed");
     }
     return rows.element.parse(data);
+  };
+}
+
+export function supabaseRenameTopic(client: SupabaseClient): TopicRenamer {
+  return async (ownerId, topicId, name) => {
+    const { data, error } = await client.functions.invoke("rename-topic", {
+      body: { ownerId, topicId, name },
+    });
+    const result = created.safeParse(data);
+    if (error || !result.success || ("id" in result.data && result.data.id !== topicId)) {
+      throw new Error("topic-rename-failed");
+    }
+    return result.data;
   };
 }
