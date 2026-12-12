@@ -24,7 +24,7 @@ it("should preserve one ledger across CLI restarts, shared work and stop conditi
       "scripts/budget-policy.mjs",
       "config/agent-budget.json",
     ]) {
-      await copyFile(new URL(`../${file}`, import.meta.url), join(root, file));
+      await copyFile(new URL(`../../../${file}`, import.meta.url), join(root, file));
     }
     const ledgerPath = join(root, ".agent/weekly-usage.json");
     const input = join(root, "snapshot.json");

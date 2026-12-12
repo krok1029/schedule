@@ -23,7 +23,9 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 
 | 命令 | 用途／條件 |
 |---|---|
-| `pnpm check` | 行數、格式、lint、Web／手機型別、Vitest、網頁建置、Android bundle |
+| `pnpm check` | 行數、測試目錄、格式、lint、Web／手機／測試型別、Vitest、網頁建置、Android bundle |
+| `pnpm check:test-layout` | 驗證測試案例／設定留在根目錄 tests，不與一般程式混放 |
+| `pnpm typecheck:tests` | 單獨檢查測試 TypeScript，包含測試設定與 E2E |
 | `pnpm format` | 格式化受管程式與設定 |
 | `pnpm db:start` / `pnpm db:stop` | Docker 啟動後啟停本機 Supabase；stop 保留本機資料 |
 | `pnpm exec supabase migration up` | 套用本機 migration，不用 db reset 清除既有資料 |
@@ -33,7 +35,7 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 | `pnpm --filter @schedule/mobile android` | 需 Android SDK／裝置，本機建置安裝手機骨架 |
 | `pnpm bundle:android` | 驗證 JS bundle，不代表真機安裝／通知驗收 |
 
-`pnpm check` 不包含資料庫與瀏覽器整合測試。PR 現行 CI 在 `Local data isolation` job 啟動 Supabase、套用 migration、兩次 RLS 驗證及 Web Auth E2E，最後清理；這個命名與責任劃分待整理，目標安排見[設計指南](design-guide.md)。本次文件整理不變更 CI。
+所有測試與其設定集中在根目錄 `tests/`，組織規則見[設計指南](design-guide.md)。`pnpm test` 執行單元與本機 CLI 整合案例；`pnpm check` 不包含需服務的資料庫與瀏覽器整合測試。PR 現行 CI 在 `Local data isolation` job 啟動 Supabase、套用 migration、兩次 RLS 驗證及 Web Auth E2E，最後清理；這個命名與責任劃分待整理，目標安排見[設計指南](design-guide.md)。本次文件整理不變更 CI。
 
 ## 成本與資料限制
 

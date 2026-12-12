@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 
 it("blocks a 601-line source file while allowing 600 lines and test/style exceptions", async () => {
   const root = await mkdtemp(join(tmpdir(), "schedule-lines-"));
-  const script = fileURLToPath(new URL("./check-lines.mjs", import.meta.url));
+  const script = fileURLToPath(new URL("../../../scripts/check-lines.mjs", import.meta.url));
   const run = () => execFileSync(process.execPath, [script], { cwd: root, stdio: "pipe" });
   try {
     await writeFile(join(root, "app.ts"), "// source\n".repeat(600));

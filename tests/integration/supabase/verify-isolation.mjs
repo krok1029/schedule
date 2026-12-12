@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { localCredentials } from "./local-supabase.mjs";
+import { localCredentials } from "../../support/local-supabase.mjs";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
