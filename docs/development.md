@@ -19,6 +19,10 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 
 **本機 `supabase/config.toml` 不會同步雲端設定。** 雲端部署前必須在目標專案另行確認公開註冊被拒絕、預建帳號可登入、migration／RLS 已套用。本機測試通過不代表雲端已驗收。
 
+## 建立主題的本機環境
+
+啟動本機 Supabase 後執行 `pnpm exec supabase migration up --local`，另開終端在專案根目錄執行 `pnpm exec supabase functions serve create-topic`，保持執行至 Web 操作或瀏覽器測試結束。函式與 Web 共用 Domain 的名稱驗證。服務端金鑰由本機執行環境提供，不能放入 Web 設定。若舊測試資料在同帳號下已有等價名稱，唯一索引會拒絕套用，先核對資料再處理。
+
 ## 常用命令
 
 | 命令                                     | 用途／條件                                                                        |
@@ -54,6 +58,6 @@ Quality workflow 在 pull request／手動觸發時執行 `pnpm check`，與需 
 
 ## 後端契約驗證
 
-`tests/integration/supabase/schema.test.sql` 驗證既有 isolation_probe 的 schema、grants、所有權外鍵與 CRUD policies；一般帳號 API 測試另拒絕偽造 owner。現有 migration 不重寫，亦不新增正式產品表。未來產品資料表須各自補齊驗證。
+`tests/integration/supabase/schema.test.sql` 驗證既有 isolation_probe 的 schema、grants、所有權外鍵與 CRUD policies；一般帳號 API 測試另拒絕偽造 owner。主題讀取、建立、並行重名與跨帳號隔離另由 `pnpm test:web-auth` 驗證。
 
 Integration tests workflow 沿用 verify-isolation job，一次啟動本機 Supabase 後執行 SQL 契約、兩次 RLS 與 Web Auth E2E，最後清理。本機 `pnpm check` 不包含這些需要服務的驗證。

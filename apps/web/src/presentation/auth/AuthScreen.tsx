@@ -27,7 +27,7 @@ export function AuthScreen() {
           <>
             <p className="break-all text-stone-600">{state.user.email}</p>
             <h2 className="mt-6 text-xl font-semibold">主題工作區</h2>
-            <TopicList ownerId={state.user.id} />
+            <TopicList key={state.user.id} ownerId={state.user.id} />
             <button
               type="button"
               className="mt-6 rounded-lg border border-stone-400 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"

@@ -14,7 +14,7 @@ Schedule 採 **TypeScript 客戶端四層架構＋Supabase 託管後端**。四�
 | 共用核心 | Domain／Application／Infrastructure 已分為 private workspace packages；目前能力以 Auth 為主        |
 | 手機     | React Native＋Expo／Metro 的輸入預覽骨架；尚未串接共用 Auth                                        |
 | 桌機     | Tauri＋共用網頁介面為歷史規劃，尚無 apps/desktop；Rust／Cargo 屬此平台規劃                         |
-| 後端     | Supabase Auth、Data API、PostgreSQL／RLS；已有 isolation_probe 驗證表與 topics 唯讀清單表          |
+| 後端     | Supabase Auth、Data API、PostgreSQL／RLS；已有 isolation_probe 驗證表與 topics 清單與建立函式      |
 | 雲端     | 本機與 PR CI 有驗證；未宣稱產品已部署或完成雲端驗收                                                |
 
 ```mermaid
@@ -30,10 +30,13 @@ flowchart TB
   end
   Adapter --> Auth
   Reader --> API
+  UI --> Create[useCreateTopic / TopicCreator] --> Edge[create-topic]
+  Edge --> Auth
+  Edge --> API
   Test[本機／CI 整合測試] --> API
 ```
 
-Web 透過資料 API 讀取本人主題，寫入、筆記與課表依後續子票交付。Storage、RPC、Edge Functions 是既定方向中按需求使用的能力，尚不能視為已交付的產品功能。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
+Web 使用 RLS 讀取本人主題。一般帳號沒有直接寫入權。建立時由 create-topic Edge Function 向 Auth 驗證使用者，核對請求帳號，使用共用 Domain 規則重新驗證名稱，再以伺服器權限寫入經驗證的身分。資料庫以帳號及寬度、大小寫正規化的名稱建立唯一索引，防止並行重複。服務零新增費用的取捨見 [ADR-0001](adr/0001-supabase-free-backend.md)。
 
 ## 四層與依賴方向
 
@@ -90,6 +93,8 @@ apps/
       auth/use-auth.ts               訂閱、登入操作與生命週期
       topics/TopicList.tsx           清單、空白與失敗畫面
       topics/use-topic-list.ts       查詢、快取鍵與重試
+      topics/CreateTopicDialog.tsx   建立彈窗
+      topics/use-create-topic.ts      輸入驗證、送出與清單更新
       auth/auth-message.ts           穩定錯誤代碼轉使用者文案
   mobile/                            Expo 輸入預覽骨架
 packages/
@@ -101,7 +106,7 @@ packages/
     auth-failure.ts                  錯誤代碼與轉換
   infrastructure/src/
     auth/supabase-auth.ts            Supabase SDK 轉接
-    supabase-topics.ts               本人主題讀取
+    supabase-topics.ts               本人主題讀取與建立
     public-key.ts                    公開 key 辨識
     system-clock.ts                  真實時鐘／排程的 Port 實作
   shared-input/                      手機骨架的舊輸入預覽用途

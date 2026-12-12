@@ -65,6 +65,9 @@ test("login, restart, logout, failures and rejected credentials protect the work
   await expect(page.getByRole("heading", { name: "主題工作區" })).toBeVisible();
 
   await expect(page.getByText("尚無主題")).toBeVisible();
+  await page.getByRole("button", { name: "建立第一個主題" }).click();
+  await expect(page.getByLabel("主題名稱")).toBeFocused();
+  await page.getByRole("button", { name: "取消" }).click();
   // Preserve only the public browser's localStorage across an actual browser process restart.
   // State remains in memory and is never written to test artifacts.
   const storageState = await page.context().storageState();
@@ -145,4 +148,53 @@ test("topic list isolates accounts and retries a failed read", async ({ page }) 
   } finally {
     expect((await admin.auth.admin.deleteUser(other.id)).error).toBeNull();
   }
+});
+
+test("create a topic, recover from errors and reject concurrent duplicates", async ({ page }) => {
+  const client = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const create = (name: string, ownerId = userId) =>
+    client.functions.invoke("create-topic", { body: { name, ownerId } });
+  expect((await create("匿名")).error).toBeTruthy();
+  expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull();
+  for (const invalid of [" ", "a\nb", "a".repeat(101)]) {
+    expect((await create(invalid)).error).toBeTruthy();
+  }
+  expect((await create("偽造", randomUUID())).error).toBeTruthy();
+  const results = await Promise.all([create(" ABC "), create("ａｂｃ")]);
+  expect(results.map((r) => r.error)).toEqual([null, null]);
+  expect(results.filter((r) => r.data.problem === "duplicate")).toHaveLength(1);
+  expect((await client.from("topics").select().in("name", ["ABC", "ａｂｃ"])).data).toHaveLength(1);
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "登入", exact: true }).click();
+  const open = page.getByRole("button", { name: "新增主題" });
+  await open.click();
+  const input = page.getByLabel("主題名稱");
+  await expect(input).toBeFocused();
+  await input.fill("abc");
+  await input.press("Enter");
+  await expect(page.getByText(/已有同名/)).toBeVisible();
+  await input.fill("a\nb");
+  await expect(page.getByText("名稱不能換行")).toBeVisible();
+  await input.press("Escape");
+  await open.click();
+  await expect(input).toHaveValue("");
+  const name = "👨‍👩‍👧‍👦" + "字".repeat(99);
+  await input.fill(name + "字");
+  await input.press("Enter");
+  await expect(page.getByText("名稱最多 100 字")).toBeVisible();
+  await input.fill(" " + name + " ");
+  await expect(page.getByText("100 / 100", { exact: true })).toBeVisible();
+  await page.route("**/functions/v1/create-topic", (route) => route.fulfill({ status: 503 }));
+  await input.press("Enter");
+  await expect(page.getByText(/無法建立主題/)).toBeVisible();
+  await expect(input).toHaveValue(" " + name + " ");
+  await page.unroute("**/functions/v1/create-topic");
+  await page.getByRole("button", { name: "建立", exact: true }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("listitem").last()).toHaveText(name);
 });
