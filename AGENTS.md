@@ -1,6 +1,6 @@
 # Schedule Agent 入口
 
-本檔適用全儲存庫。使用者最新指示優先。**目前功能開發暫停；先整理文件、確認設計指南及交付／CI 責任，不開始 #25。**
+本檔適用全儲存庫。使用者最新指示優先。**目前功能開發暫停；本批依使用者授權完成前後端分層重構及對應驗證，不開始 #25。**
 
 ## 開工只讀必要內容
 
@@ -32,6 +32,6 @@
 
 ## 文件與操作設定
 
-只維護一份規則正文，按需使用[文件入口](docs/README.md)。新詞彙確認後寫 CONTEXT.md；有真實重大取捨才寫 ADR。設計指南中待確認的目錄／CI 提案不能當成已完成重構。
+只維護一份規則正文，按需使用[文件入口](docs/README.md)。新詞彙確認後寫 CONTEXT.md；有真實重大取捨才寫 ADR。已確認的四層依賴依設計指南；原生 lint 限制另由 #59 交付；尚未細化的產品功能不因重構而自動授權。
 
 Agent 細節：[Issue tracker](docs/agents/issue-tracker.md)、[triage labels](docs/agents/triage-labels.md)、[domain docs](docs/agents/domain.md)。已發布票的舊對照僅見[封存索引](docs/archive/planning/ticket-index.md)，不要雙邊維護進度。
