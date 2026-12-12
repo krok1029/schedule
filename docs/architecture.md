@@ -191,6 +191,8 @@ sequenceDiagram
 
 [NoteEditor](../apps/web/src/presentation/notes/NoteEditor.tsx) 在開啟筆記時先用 [文件契約](../apps/web/src/presentation/notes/note-document.ts) 檢查節點、屬性與 ID 唯一性。未知格式會停止編輯，以免舊版介面忽略節點後覆寫原稿。擴充區塊時須一併更新編輯器擴充套件、ID 適用類型、讀取契約與重開測試。區塊 ID 只在單份文件內識別內容，資料庫仍以整份筆記檢查版本。手機端需要另行驗證編輯介面與文件相容性。
 
+[筆記草稿](../apps/web/src/presentation/notes/use-topic-note.ts) 在最後一次編輯後一秒送出，手動儲存會取消計時。每次只送一份快照，寫入期間的新編輯等伺服器確認前次版本後再送出。失敗時保留目前編輯器內容供重試，只有最新快照收到確認才顯示已儲存。
+
 ## 後續功能怎麼接進來
 
 以「保存主題筆記」作為放置方式示意，實際欄位、錯誤、衝突行為與名稱都由該 ticket 決定：
