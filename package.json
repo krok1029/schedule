@@ -22,7 +22,8 @@
     "budget:record": "node scripts/record-budget.mjs",
     "test:web-auth": "playwright test --config tests/playwright.config.ts",
     "typecheck:tests": "tsc -p tests/tsconfig.json",
-    "check:test-layout": "node scripts/check-test-layout.mjs"
+    "check:test-layout": "node scripts/check-test-layout.mjs",
+    "db:test-contract": "supabase test db --local tests/integration/supabase/schema.test.sql"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
