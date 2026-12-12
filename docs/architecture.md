@@ -189,9 +189,13 @@ sequenceDiagram
 
 [#78](https://github.com/krok1029/schedule/issues/78) 採用 [Tiptap](https://github.com/ueberdosis/tiptap) 3.35.2。已核對 Web 直接依賴的 Tiptap 套件均標示 MIT，編輯、區塊識別及輸入提示都能在瀏覽器執行，不需訂閱或雲端編輯服務。React 可自行安排介面，ProseMirror 的節點樹則能把段落順序與 UniqueID 產生的 UUID 一起存進 JSON。純文字序列化會遺失區塊身分。
 
+[區塊擴充](../apps/web/src/presentation/notes/block-extensions.ts) 啟用 H1–H3、項目、編號與勾選清單。每層區塊含獨立 ID，勾選狀態只保存在筆記內的 taskItem。復原與重做由各編輯器實例管理，存檔只送出文件內容，不保存編輯歷史。
+
 [NoteEditor](../apps/web/src/presentation/notes/NoteEditor.tsx) 在開啟筆記時先用 [文件契約](../apps/web/src/presentation/notes/note-document.ts) 檢查節點、屬性與 ID 唯一性。未知格式會停止編輯，以免舊版介面忽略節點後覆寫原稿。擴充區塊時須一併更新編輯器擴充套件、ID 適用類型、讀取契約與重開測試。區塊 ID 只在單份文件內識別內容，資料庫仍以整份筆記檢查版本。手機端需要另行驗證編輯介面與文件相容性。
 
 [文字格式](../apps/web/src/presentation/notes/note-text.ts) 只接受粗體、斜體與不含帳密的絕對 HTTP／HTTPS 連結，開啟外部頁面時隔離來源視窗。貼上 HTML 時先放進不載入資源的 template，再用白名單重建文字、格式和清單屬性，不傳入原始 HTML、圖片、附件或事件處理程式。直接提交的 JSON 重開時仍須通過文件契約。
+
+[筆記草稿](../apps/web/src/presentation/notes/use-topic-note.ts) 在最後一次編輯後一秒送出，手動儲存會取消計時。每次只送一份快照，寫入期間的新編輯等伺服器確認前次版本後再送出。失敗時保留目前編輯器內容供重試，只有最新快照收到確認才顯示已儲存。
 
 ## 後續功能怎麼接進來
 

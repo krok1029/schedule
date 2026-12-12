@@ -268,6 +268,63 @@ test("switch topics without stale responses, retry only the selected topic", asy
   expect(reads).toBe(4);
 });
 
+test("autosave debounces edits, serializes delayed saves and retries the latest draft", async ({
+  page,
+}) => {
+  const name = "自動儲存測試";
+  expect((await admin.from("topics").insert({ owner_id: userId, name })).error).toBeNull();
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "登入", exact: true }).click();
+  const topic = page.getByRole("button", { name, exact: true });
+  await topic.click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await editor.click();
+  const writes: number[] = [];
+  let release = () => {};
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/rpc/save_topic_note**", async (route) => {
+    writes.push(route.request().postDataJSON().p_expected_version);
+    if (writes.length === 1) {
+      await delayed;
+    } else if (writes.length === 2) {
+      await route.fulfill({ status: 403, json: { message: "denied" } });
+      return;
+    }
+    await route.continue();
+  });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 5000);
+  await page.keyboard.insertText("甲");
+  await page.clock.runFor(700);
+  await page.keyboard.insertText("乙");
+  await page.clock.runFor(999);
+  await expect(page.getByText("尚未儲存", { exact: true })).toBeVisible();
+  expect(writes).toEqual([]);
+  await page.clock.runFor(1);
+  await expect(page.getByText("儲存中…", { exact: true })).toBeVisible();
+  await expect.poll(() => writes).toEqual([0]);
+  await page.keyboard.insertText("丙");
+  await page.clock.runFor(1000);
+  expect(writes).toEqual([0]);
+  release();
+  await expect(page.getByText("儲存失敗", { exact: true })).toBeVisible();
+  expect(writes).toEqual([0, 1]);
+  await expect(editor).toHaveText("甲乙丙");
+  await expect(page.getByText("已儲存", { exact: true })).toHaveCount(0);
+  await page.clock.resume();
+  await page.getByRole("button", { name: "重試儲存" }).click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  expect(writes).toEqual([0, 1, 1]);
+  await page.reload();
+  await topic.click();
+  await expect(editor).toHaveText("甲乙丙");
+});
+
 test("rename in place, preserve order and switch only after success", async ({ page }) => {
   const { data, error } = await admin
     .from("topics")
@@ -519,4 +576,67 @@ test("note paragraphs keep their identity after a failed save, retry and reload"
   expect(await paragraphs.evaluateAll((nodes) => nodes.map((node) => node.dataset.id))).toEqual(
     ids,
   );
+});
+
+test("blocks preserve headings, lists and checks while history stays in one editor", async ({
+  page,
+}) => {
+  const names = ["區塊測試", "無復原歷史"];
+  expect(
+    (await admin.from("topics").insert(names.map((name) => ({ owner_id: userId, name })))).error,
+  ).toBeNull();
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("登入").click();
+  await button("區塊測試").click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  const check = editor.getByRole("checkbox");
+  const enter = () => page.keyboard.press("Enter");
+  async function saveAndReopen() {
+    const save = button("儲存筆記");
+    if (await save.isEnabled()) {
+      await save.click();
+    }
+    await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+    await page.reload();
+    await button("區塊測試").click();
+    await expect(editor).toBeVisible();
+    await expect(button("復原")).toBeDisabled();
+  }
+  await editor.click();
+  for (const level of [1, 2, 3]) {
+    await page.keyboard.insertText("章節" + level);
+    await button("H" + level).click();
+    await expect(editor.locator("h" + level)).toHaveText("章節" + level);
+    await enter();
+  }
+  for (const label of ["項目清單", "編號清單"]) {
+    await page.keyboard.insertText(label + "內容");
+    await button(label).click();
+    await enter();
+    await enter();
+  }
+  await page.keyboard.insertText("閱讀");
+  await button("勾選清單").click();
+  await check.check();
+  await button("復原").click();
+  await expect(check).not.toBeChecked();
+  await button("重做").click();
+  await expect(check).toBeChecked();
+  await saveAndReopen();
+  await expect(editor.locator("h1,h2,h3")).toHaveText(["章節1", "章節2", "章節3"]);
+  await expect(editor.locator("ul:not([data-type]) > li")).toHaveText("項目清單內容");
+  await expect(editor.locator("ol > li")).toHaveText("編號清單內容");
+  await expect(check).toBeChecked();
+  await check.uncheck();
+  await button("儲存筆記").click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  await button("無復原歷史").click();
+  await expect(button("復原")).toBeDisabled();
+  await expect(editor).toHaveText("");
+  await button("區塊測試").click();
+  await expect(check).not.toBeChecked();
+  await expect(check).toBeVisible();
 });
