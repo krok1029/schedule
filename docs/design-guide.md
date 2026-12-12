@@ -124,7 +124,7 @@ Interface 包含型別、生命週期、失敗／重試與副作用語意。pack
 
 ### 依賴限制
 
-本次建立各層獨立 TypeScript 設定及公開入口。Domain 不引用外層／平台，Application 不引用 Infrastructure／平台，Infrastructure 不引用 UI，Presentation 不引用具體基礎設施；產品碼不得反向引用 tests。原生 Oxlint import 限制與 Quality CI 另由 #59 交付，本 PR 不宣稱已啟用自動分層 lint。
+各層有獨立 TypeScript 設定及公開入口。Oxlint 原生 no-restricted-imports 依檔案範圍限制：Domain 不引用外層／平台，Application 不引用 Infrastructure／平台，Infrastructure 不引用 UI，Presentation 不引用具體基礎設施；產品碼不得反向引用 tests。使用 pnpm lint／pnpm check 驗證，不新增自訂依賴掃描器。這是 import 路徑檢查，不能代替後端 RLS 或人工架構審查。
 
 packages/shared-input 保留手機骨架的舊輸入預覽用途，不把其 1–80 字預覽規則當成正式主題規則，也不為架構重整改變產品決策。
 
@@ -137,6 +137,6 @@ packages/shared-input 保留手機骨架的舊輸入預覽用途，不把其 1�
 | 一般帳號／匿名的權限 | pnpm db:verify-isolation |
 | 真實瀏覽器登入、重開、登出及失敗 | pnpm test:web-auth |
 
-本機統一品質入口為 pnpm check。既有 Local data isolation / verify-isolation workflow 共用一次本機 Supabase，執行兩次 RLS 與 Web Auth E2E，最後清理。新增後端契約由 #58 交付；Quality workflow 與架構 import lint 由 #59 交付。
+本機統一品質入口為 pnpm check；Quality workflow 在 pull request／手動觸發時執行同一入口，不啟動 Supabase。既有 Local data isolation / verify-isolation workflow 共用一次本機 Supabase，執行兩次 RLS 與 Web Auth E2E，最後清理。新增後端契約及整合 workflow 更名另由 #58／PR #61 交付。
 
 測試仍放根目錄 tests，依層與驗證種類組織，不與一般程式並排。Mock 遵守 Ports 的相同失敗語意；真實 Supabase／資料庫與 E2E 另外確認 Adapter 及後端契約。舊驗收紀錄是當時版本，現行操作查[本機開發](development.md)。Commit／PR 規範見[開發流程](workflow.md)。

@@ -16,5 +16,149 @@
       }
     ]
   },
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**"],
+  "overrides": [
+    {
+      "files": ["apps/**/*", "packages/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/tests/**"],
+                "message": "Product code must not import test code or fixtures."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/domain/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react-dom",
+                  "@supabase/*",
+                  "@tanstack/*",
+                  "node:*",
+                  "@schedule/application",
+                  "@schedule/infrastructure",
+                  "@schedule/infrastructure/*",
+                  "**/application/**",
+                  "**/infrastructure/**",
+                  "**/apps/**",
+                  "react/**",
+                  "react-dom/**",
+                  "**/tests/**",
+                  "react-native",
+                  "react-native/**",
+                  "expo",
+                  "expo/**",
+                  "expo-*",
+                  "@expo/*"
+                ],
+                "message": "Domain must remain independent of application, infrastructure and platforms."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/application/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react-dom",
+                  "@supabase/*",
+                  "@tanstack/*",
+                  "node:*",
+                  "@schedule/infrastructure",
+                  "@schedule/infrastructure/*",
+                  "**/infrastructure/**",
+                  "**/apps/**",
+                  "react/**",
+                  "react-dom/**",
+                  "**/tests/**",
+                  "react-native",
+                  "react-native/**",
+                  "expo",
+                  "expo/**",
+                  "expo-*",
+                  "@expo/*"
+                ],
+                "message": "Application depends on domain and Ports, never platform Adapters."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/infrastructure/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react-dom",
+                  "@tanstack/*",
+                  "**/apps/**",
+                  "**/presentation/**",
+                  "react/**",
+                  "react-dom/**",
+                  "**/tests/**"
+                ],
+                "message": "Infrastructure cannot depend on UI or composition."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/presentation/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@schedule/infrastructure",
+                  "@schedule/infrastructure/*",
+                  "@supabase/*",
+                  "**/infrastructure/**",
+                  "**/app/**",
+                  "**/scripts/**",
+                  "**/tests/**",
+                  "react/**",
+                  "react-dom/**",
+                  "**/tests/**",
+                  "@schedule/domain",
+                  "@schedule/domain/*"
+                ],
+                "message": "Presentation consumes application Interfaces, not concrete infrastructure."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
