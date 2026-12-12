@@ -1,6 +1,6 @@
 # 設計指南
 
-本文件集中設計相關規則。**既有底線沿用已確認規範；目錄重整與 CI 規劃仍為待確認提案，尚未實作。** 確認前維持功能開發暫停，不因文件搬移就宣稱已完成架構整理。
+本文件集中設計相關規則。**既有底線與測試分離規則已確認；其餘功能目錄重整與 CI 規劃仍為待確認提案，尚未實作。** 確認前維持功能開發暫停，不因文件搬移就宣稱已完成架構整理。
 
 ## 已確認的底線
 
@@ -14,6 +14,31 @@
 - 工具採維護中的相容穩定版本並鎖定；新增依賴要有需求及免費路徑，不因追新擴大範圍。
 
 來源行數由 `pnpm check:lines` 驗證；拆分品質、循環依賴及 SOLID 需人工審查，不能只靠 lint 宣稱完成。測試、格式、型別與建置依[本機開發](development.md)執行。
+
+## Coding style：測試與一般程式分開（已確認）
+
+所有測試案例、測試執行設定、fixture／helper 與測試專用的資料庫驗證腳本集中於根目錄 `tests/`，不與 `apps/`、`packages/`、`scripts/` 的一般程式並排。
+
+```text
+tests/
+  unit/web/auth/          Web Auth 狀態／驗證單元測試
+  unit/shared-input/      共用輸入規則單元測試
+  unit/scripts/           工具純規則單元測試
+  integration/cli/        檔案、程序及 CLI 行為整合測試
+  integration/supabase/   真實本機資料庫／RLS 驗證
+  e2e/web/                Playwright 瀏覽器流程
+  support/                測試專用 helper；有測資時放對應 fixtures 子目錄
+  vitest.config.ts        Vitest 探索及執行設定
+  playwright.config.ts    E2E 探索及執行設定
+  tsconfig.json           測試 TypeScript 型別檢查
+```
+
+- Vitest 案例使用 `*.test.ts`／`*.test.mjs`；Playwright 使用 `*.e2e-spec.ts`。子目錄對應受測能力，依單元、CLI／資料整合、瀏覽器分工，不把需啟動資料庫的驗證混入預設 Vitest 探索。
+- 測試可 import 正式 Module 的公開 Interface；正式程式不能反向 import 測試、測資或測試 helper。
+- 通用格式／行數／目錄品質檢查與正式記帳 CLI 留在 `scripts/`；測試執行及測試支援程式放 `tests/`。不能把產品邏輯搬進 tests 來規避來源檔限制。
+- `pnpm check:test-layout` 阻擋案例、測試設定或巢狀 tests／__tests__ 目錄流回一般程式區；也納入 `pnpm check`。
+- `pnpm typecheck:tests` 單獨檢查搬離 src 的測試 TypeScript，也納入 `pnpm check`；lint／格式覆蓋整個 tests。
+- 其他 coding style（命名、錯誤、函式與 import 寫法等）仍待逐項確認，本節不表示全部定稿。
 
 ## 現有架構
 
@@ -33,7 +58,7 @@ apps/web/src/shared/          已有跨功能需求的 UI／無業務工具
 packages/                    有實際跨平台需求才抽取的共用 Module
 supabase/migrations/          約束、RLS 與必要 RPC
 scripts/                     開發及本機驗證命令
-tests/web/                   真實瀏覽器跨畫面流程
+tests/                       已確認獨立的測試區，細分見上方
 ```
 
 - App 組裝具體依賴；畫面 → 功能的公開 Interface → 必要協調／資料存取 Adapter → Supabase。
@@ -46,7 +71,7 @@ tests/web/                   真實瀏覽器跨畫面流程
 
 | 類型 | 驗證什麼 | 現行命令 |
 |---|---|---|
-| 單元／Module | 輸入、狀態轉移、過期、競態 | `pnpm test`（Vitest） |
+| 單元／本機 CLI 整合 | 輸入、狀態轉移、過期、競態與程序／檔案行為 | `pnpm test`（Vitest） |
 | 資料整合 | 一般帳號及匿名是否受 RLS／約束保護 | `pnpm db:verify-isolation` |
 | Web E2E | 真實瀏覽器登入、恢復、登出及錯誤提示 | `pnpm test:web-auth`（Playwright） |
 | 品質與建置 | 行數、格式、lint、型別及產物 | `pnpm check`，包含單元測試 |

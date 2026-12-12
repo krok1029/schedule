@@ -68,4 +68,4 @@ M0.5 先以有人監看的小批次試跑，驗證用量讀取、紀錄、預警
 
 審查、重試與子 agent 的用量都納入操作者目前的正式工作區間，由單一操作者順序結算；子 agent 不另寫帳本。CLI 沒有子 agent 攔截或並行鎖，這是操作約定，不是強制隔離。測試中的子 agent 案例僅模擬共用區間的讀值增加，不代表已啟用子 agent 執行器。
 
-`pnpm exec vitest run scripts/record-budget.test.mjs` 在系統暫存目錄複製 CLI、policy 與正式政策設定，以獨立程序重現生命週期、拒絕操作不改帳及停止退出碼；只使用模擬資料，不讀寫正式 `.agent` 帳本。當次真實演練見 [TKT-017 驗收紀錄](verification/TKT-017-budget-drill.md)。
+`pnpm test tests/integration/cli/record-budget.test.mjs` 在系統暫存目錄複製 CLI、policy 與正式政策設定，以獨立程序重現生命週期、拒絕操作不改帳及停止退出碼；只使用模擬資料，不讀寫正式 `.agent` 帳本。當次真實演練見 [TKT-017 驗收紀錄](verification/TKT-017-budget-drill.md)。

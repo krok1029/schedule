@@ -14,14 +14,15 @@
     "format:check": "oxfmt --check apps scripts package.json pnpm-workspace.yaml tsconfig.base.json .oxlintrc.json tests",
     "check:lines": "node scripts/check-lines.mjs",
     "test": "vitest run --config tests/vitest.config.ts",
-    "check": "pnpm check:lines && pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:mobile && pnpm typecheck:tests && pnpm test && pnpm build && pnpm bundle:android",
+    "check": "pnpm check:lines && pnpm check:test-layout && pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:mobile && pnpm typecheck:tests && pnpm test && pnpm build && pnpm bundle:android",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
     "db:verify-isolation": "node tests/integration/supabase/verify-isolation.mjs",
     "budget:record": "node scripts/record-budget.mjs",
     "test:web-auth": "playwright test --config tests/playwright.config.ts",
-    "typecheck:tests": "tsc -p tests/tsconfig.json"
+    "typecheck:tests": "tsc -p tests/tsconfig.json",
+    "check:test-layout": "node scripts/check-test-layout.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
