@@ -11,8 +11,11 @@ export function createWebApplication(
   clearAccountCache: () => void,
 ) {
   const client = createAuthClient(config.url, config.key);
+  if (!client) {
+    return null;
+  }
   return {
-    topics: client ? supabaseTopics(client) : null,
-    auth: client ? new AuthSession(supabaseAuth(client), clearAccountCache, systemClock) : null,
+    topics: supabaseTopics(client),
+    auth: new AuthSession(supabaseAuth(client), clearAccountCache, systemClock),
   };
 }

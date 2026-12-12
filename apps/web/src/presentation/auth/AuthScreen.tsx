@@ -1,32 +1,18 @@
-import type { AuthSession, TopicReader } from "@schedule/application";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
-import { TopicList } from "../TopicList";
+import { TopicList } from "../topics/TopicList";
 import { authMessage } from "./auth-message";
+import { useAuth } from "./use-auth";
 
-export function AuthScreen({ session, topics }: { topics: TopicReader; session: AuthSession }) {
-  const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
+export function AuthScreen() {
+  const { state, signIn, signOut, check } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  useEffect(() => session.start(), [session]);
-  useEffect(() => {
-    const check = () => {
-      if (document.visibilityState === "visible") {
-        void session.check();
-      }
-    };
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [session]);
   function submit(event: FormEvent) {
     event.preventDefault();
     const secret = password;
     setPassword("");
-    void session.signIn(email, secret);
+    void signIn(email, secret);
   }
   return (
     <main
@@ -41,12 +27,12 @@ export function AuthScreen({ session, topics }: { topics: TopicReader; session: 
           <>
             <p className="break-all text-stone-600">{state.user.email}</p>
             <h2 className="mt-6 text-xl font-semibold">主題工作區</h2>
-            <TopicList ownerId={state.user.id} read={topics} />
+            <TopicList ownerId={state.user.id} />
             <button
               type="button"
               className="mt-6 rounded-lg border border-stone-400 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"
               onClick={() => {
-                void session.signOut();
+                void signOut();
               }}
             >
               登出
@@ -68,7 +54,7 @@ export function AuthScreen({ session, topics }: { topics: TopicReader; session: 
                     type="button"
                     className="mb-6 underline"
                     onClick={() => {
-                      void session.check();
+                      void check();
                     }}
                   >
                     重試連線
