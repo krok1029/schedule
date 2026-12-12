@@ -1,23 +1,17 @@
-export type Identity = { id: string; email: string; expiresAt: number };
-export interface AuthGateway {
-  current(): Promise<Identity | null>;
-  signIn(email: string, password: string): Promise<void>;
-  signOut(): Promise<void>;
-  subscribe(callback: (signedOut: boolean) => void): () => void;
-}
-export type AuthState = {
-  status: "checking" | "signed-out" | "signed-in" | "error";
-  user: Identity | null;
-  message: string;
-};
+import { isIdentityExpired } from "@schedule/domain";
+
+import { AuthFailure, authFailureCode } from "./auth-failure";
+import type { AuthFailureCode } from "./auth-failure";
+import type { AuthGateway, AuthClock, AuthState } from "./ports";
+import { parseSignInInput } from "./sign-in-input";
 
 // Owns access state and drops stale requests; the gateway owns Supabase access.
-export class AuthStore {
-  private state: AuthState = { status: "checking", user: null, message: "" };
+export class AuthSession {
+  private state: AuthState = { status: "checking", user: null, failure: null };
   private listeners = new Set<() => void>();
   private generation = 0;
   private intent = 0;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private cancelExpiry: (() => void) | undefined;
   private unsubscribe: (() => void) | undefined;
   private signingOut = false;
   private disposed = false;
@@ -26,6 +20,7 @@ export class AuthStore {
   constructor(
     private gateway: AuthGateway,
     private clearCache: () => void,
+    private clock: AuthClock,
   ) {}
 
   getSnapshot = () => this.state;
@@ -39,10 +34,19 @@ export class AuthStore {
     this.state = state;
     this.listeners.forEach((listener) => listener());
   }
-  private hide(status: AuthState["status"], message = "") {
-    clearTimeout(this.timer);
+  private hide(
+    status: "checking" | "signed-out" | "error",
+    failure: AuthFailureCode | null = null,
+  ) {
+    this.cancelExpiry?.();
     this.clearCache();
-    this.publish({ status, message, user: null });
+    if (status === "error") {
+      this.publish({ status, failure: failure ?? "unavailable", user: null });
+    } else if (status === "checking") {
+      this.publish({ status, failure: null, user: null });
+    } else {
+      this.publish({ status, failure, user: null });
+    }
   }
   start() {
     this.disposed = false;
@@ -53,7 +57,7 @@ export class AuthStore {
         this.hide("signed-out");
       } else if (!this.signingOut) {
         // Never await another auth call inside Supabase's auth event callback.
-        queueMicrotask(() => {
+        this.clock.defer(() => {
           if (!this.disposed) {
             void this.check();
           }
@@ -65,7 +69,7 @@ export class AuthStore {
       this.disposed = true;
       this.intent++;
       this.generation++;
-      clearTimeout(this.timer);
+      this.cancelExpiry?.();
       this.unsubscribe?.();
     };
   }
@@ -85,24 +89,24 @@ export class AuthStore {
         this.hide("signed-out");
         return;
       }
-      if (user.expiresAt * 1000 <= Date.now()) {
-        throw new Error("登入已失效，請重新登入。");
+      if (isIdentityExpired(user, this.clock.nowMs())) {
+        throw new AuthFailure("session-expired");
       }
       if (this.accountId !== user.id) {
         this.clearCache();
       }
       this.accountId = user.id;
-      this.publish({ status: "signed-in", user, message: "" });
+      this.publish({ status: "signed-in", user, failure: null });
       // Revalidate at expiration even if the SDK's background refresh fails.
-      this.timer = setTimeout(
+      this.cancelExpiry = this.clock.after(
+        Math.min(user.expiresAt * 1000 - this.clock.nowMs(), 2_147_483_647),
         () => {
           void this.check();
         },
-        Math.min(user.expiresAt * 1000 - Date.now(), 2_147_483_647),
       );
     } catch (error) {
       if (generation === this.generation && !this.disposed) {
-        this.hide("error", message(error));
+        this.hide("error", authFailureCode(error));
       }
     }
   };
@@ -111,13 +115,13 @@ export class AuthStore {
     const intent = ++this.intent;
     this.hide("checking");
     try {
-      await this.gateway.signIn(email, password);
+      await this.gateway.signIn(parseSignInInput(email, password));
       if (intent === this.intent && !this.signingOut && !this.disposed) {
         await this.check();
       }
     } catch (error) {
       if (generation === this.generation && !this.disposed) {
-        this.hide("signed-out", message(error));
+        this.hide("signed-out", authFailureCode(error));
       }
     }
   };
@@ -134,13 +138,10 @@ export class AuthStore {
       }
     } catch (error) {
       if (!this.disposed) {
-        this.hide("signed-out", message(error));
+        this.hide("signed-out", authFailureCode(error));
       }
     } finally {
       this.signingOut = false;
     }
   };
-}
-function message(error: unknown) {
-  return error instanceof Error ? error.message : "目前無法連線，請稍後重試。";
 }

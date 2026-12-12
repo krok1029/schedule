@@ -25,6 +25,7 @@ Web 預設 http://127.0.0.1:5173/，埠衝突以啟動訊息為準。
 |---|---|
 | `pnpm check` | 行數、測試目錄、格式、lint、Web／手機／測試型別、Vitest、網頁建置、Android bundle |
 | `pnpm check:test-layout` | 驗證測試案例／設定留在根目錄 tests，不與一般程式混放 |
+| `pnpm typecheck:layers` | Domain／Application／Infrastructure 的獨立型別檢查 |
 | `pnpm typecheck:tests` | 單獨檢查測試 TypeScript，包含測試設定與 E2E |
 | `pnpm format` | 格式化受管程式與設定 |
 | `pnpm db:start` / `pnpm db:stop` | Docker 啟動後啟停本機 Supabase；stop 保留本機資料 |
