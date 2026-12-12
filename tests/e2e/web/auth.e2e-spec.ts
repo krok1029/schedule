@@ -325,6 +325,88 @@ test("autosave debounces edits, serializes delayed saves and retries the latest 
   await expect(editor).toHaveText("甲乙丙");
 });
 
+test("conflict keeps both drafts, rechecks both choices and reopens the selected revision", async ({
+  page,
+}) => {
+  const name = "版本選擇";
+  const { data: topic } = await admin
+    .from("topics")
+    .insert({ owner_id: userId, name })
+    .select("id")
+    .single()
+    .throwOnError();
+  const other = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  expect((await other.auth.signInWithPassword({ email, password })).error).toBeNull();
+  const id = randomUUID();
+  async function remoteWrite(version: number, text: string) {
+    const { data } = await other
+      .rpc("save_topic_note", {
+        p_topic_id: topic.id,
+        p_document: {
+          type: "doc",
+          content: [{ type: "paragraph", attrs: { id }, content: [{ type: "text", text }] }],
+        },
+        p_expected_version: version,
+      })
+      .throwOnError();
+    expect(data).toBe(version + 1);
+  }
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  const local = page.getByRole("document", { name: "本機草稿" });
+  const remote = page.getByRole("document", { name: /伺服器版本/ });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  await button(name).click();
+  await editor.click();
+  await page.route(
+    "**/rpc/save_topic_note**",
+    (route) => route.fulfill({ status: 503, json: { message: "unavailable" } }),
+    { times: 1 },
+  );
+  await page.keyboard.insertText("本機一");
+  await expect(button("重試儲存")).toBeVisible();
+  await remoteWrite(0, "遠端一");
+  await button("重試儲存").click();
+  await expect(local).toHaveText("本機一");
+  await expect(remote).toHaveText("遠端一");
+  await button("取消").click();
+  await expect(editor).toHaveText("本機一");
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("本機一改");
+  await button("比較版本").click();
+  await expect(local).toHaveText("本機一改");
+  await remoteWrite(1, "遠端二");
+  await button("保留本機草稿").click();
+  await expect(remote).toHaveText("遠端二");
+  await expect(local).toHaveText("本機一改");
+  await button("保留本機草稿").click();
+  await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+  await page.reload();
+  await button(name).click();
+  await expect(editor).toHaveText("本機一改");
+  await remoteWrite(3, "遠端三");
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("本機一改二");
+  await expect(remote).toHaveText("遠端三");
+  await remoteWrite(4, "遠端四");
+  await button("採用伺服器版本").click();
+  await expect(remote).toHaveText("遠端四");
+  await expect(local).toHaveText("本機一改二");
+  await button("採用伺服器版本").click();
+  await expect(editor).toHaveText("遠端四");
+  await page.reload();
+  await button(name).click();
+  await expect(editor).toHaveText("遠端四");
+  expect(
+    (await other.from("topic_notes").select("version").eq("topic_id", topic.id).single()).data,
+  ).toEqual({ version: 5 });
+});
+
 test("rename in place, preserve order and switch only after success", async ({ page }) => {
   const { data, error } = await admin
     .from("topics")
@@ -479,84 +561,65 @@ test("note paragraphs keep their identity after a failed save, retry and reload"
   );
 });
 
-test("conflict keeps both drafts, rechecks both choices and reopens the selected revision", async ({
+test("blocks preserve headings, lists and checks while history stays in one editor", async ({
   page,
 }) => {
-  const name = "版本選擇";
-  const { data: topic } = await admin
-    .from("topics")
-    .insert({ owner_id: userId, name })
-    .select("id")
-    .single()
-    .throwOnError();
-  const other = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  expect((await other.auth.signInWithPassword({ email, password })).error).toBeNull();
-  const id = randomUUID();
-  async function remoteWrite(version: number, text: string) {
-    const { data } = await other
-      .rpc("save_topic_note", {
-        p_topic_id: topic.id,
-        p_document: {
-          type: "doc",
-          content: [{ type: "paragraph", attrs: { id }, content: [{ type: "text", text }] }],
-        },
-        p_expected_version: version,
-      })
-      .throwOnError();
-    expect(data).toBe(version + 1);
-  }
-  const button = (name: string) => page.getByRole("button", { name, exact: true });
-  const editor = page.getByRole("textbox", { name: "主題筆記" });
-  const local = page.getByRole("document", { name: "本機草稿" });
-  const remote = page.getByRole("document", { name: /伺服器版本/ });
+  const names = ["區塊測試", "無復原歷史"];
+  expect(
+    (await admin.from("topics").insert(names.map((name) => ({ owner_id: userId, name })))).error,
+  ).toBeNull();
   await page.goto("/");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("密碼", { exact: true }).fill(password);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("登入").click();
-  await button(name).click();
+  await button("區塊測試").click();
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  const check = editor.getByRole("checkbox");
+  const enter = () => page.keyboard.press("Enter");
+  async function saveAndReopen() {
+    const save = button("儲存筆記");
+    if (await save.isEnabled()) {
+      await save.click();
+    }
+    await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
+    await page.reload();
+    await button("區塊測試").click();
+    await expect(editor).toBeVisible();
+    await expect(button("復原")).toBeDisabled();
+  }
   await editor.click();
-  await page.route(
-    "**/rpc/save_topic_note**",
-    (route) => route.fulfill({ status: 503, json: { message: "unavailable" } }),
-    { times: 1 },
-  );
-  await page.keyboard.insertText("本機一");
-  await expect(button("重試儲存")).toBeVisible();
-  await remoteWrite(0, "遠端一");
-  await button("重試儲存").click();
-  await expect(local).toHaveText("本機一");
-  await expect(remote).toHaveText("遠端一");
-  await button("取消").click();
-  await expect(editor).toHaveText("本機一");
-  await editor.press("ControlOrMeta+a");
-  await page.keyboard.insertText("本機一改");
-  await button("比較版本").click();
-  await expect(local).toHaveText("本機一改");
-  await remoteWrite(1, "遠端二");
-  await button("保留本機草稿").click();
-  await expect(remote).toHaveText("遠端二");
-  await expect(local).toHaveText("本機一改");
-  await button("保留本機草稿").click();
+  for (const level of [1, 2, 3]) {
+    await page.keyboard.insertText("章節" + level);
+    await button("H" + level).click();
+    await expect(editor.locator("h" + level)).toHaveText("章節" + level);
+    await enter();
+  }
+  for (const label of ["項目清單", "編號清單"]) {
+    await page.keyboard.insertText(label + "內容");
+    await button(label).click();
+    await enter();
+    await enter();
+  }
+  await page.keyboard.insertText("閱讀");
+  await button("勾選清單").click();
+  await check.check();
+  await button("復原").click();
+  await expect(check).not.toBeChecked();
+  await button("重做").click();
+  await expect(check).toBeChecked();
+  await saveAndReopen();
+  await expect(editor.locator("h1,h2,h3")).toHaveText(["章節1", "章節2", "章節3"]);
+  await expect(editor.locator("ul:not([data-type]) > li")).toHaveText("項目清單內容");
+  await expect(editor.locator("ol > li")).toHaveText("編號清單內容");
+  await expect(check).toBeChecked();
+  await check.uncheck();
+  await button("儲存筆記").click();
   await expect(page.getByText("已儲存", { exact: true })).toBeVisible();
-  await page.reload();
-  await button(name).click();
-  await expect(editor).toHaveText("本機一改");
-  await remoteWrite(3, "遠端三");
-  await editor.press("ControlOrMeta+a");
-  await page.keyboard.insertText("本機一改二");
-  await expect(remote).toHaveText("遠端三");
-  await remoteWrite(4, "遠端四");
-  await button("採用伺服器版本").click();
-  await expect(remote).toHaveText("遠端四");
-  await expect(local).toHaveText("本機一改二");
-  await button("採用伺服器版本").click();
-  await expect(editor).toHaveText("遠端四");
-  await page.reload();
-  await button(name).click();
-  await expect(editor).toHaveText("遠端四");
-  expect(
-    (await other.from("topic_notes").select("version").eq("topic_id", topic.id).single()).data,
-  ).toEqual({ version: 5 });
+  await button("無復原歷史").click();
+  await expect(button("復原")).toBeDisabled();
+  await expect(editor).toHaveText("");
+  await button("區塊測試").click();
+  await expect(check).not.toBeChecked();
+  await expect(check).toBeVisible();
 });
