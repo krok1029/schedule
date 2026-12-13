@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 
+import { DraftGuard } from "../notes/DraftGuard";
 import { TopicList } from "../topics/TopicList";
 import { authMessage } from "./auth-message";
 import { useAuth } from "./use-auth";
@@ -27,16 +28,9 @@ export function AuthScreen() {
           <>
             <p className="break-all text-stone-600">{state.user.email}</p>
             <h2 className="mt-6 text-xl font-semibold">主題工作區</h2>
-            <TopicList key={state.user.id} ownerId={state.user.id} />
-            <button
-              type="button"
-              className="mt-6 rounded-lg border border-stone-400 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2"
-              onClick={() => {
-                void signOut();
-              }}
-            >
-              登出
-            </button>
+            <DraftGuard key={state.user.id} ownerId={state.user.id} signOut={signOut}>
+              <TopicList ownerId={state.user.id} />
+            </DraftGuard>
           </>
         ) : (
           <>

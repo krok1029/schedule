@@ -156,7 +156,7 @@ sequenceDiagram
 
 - SDK 負責憑證保存與自動更新；Adapter 的 `current()` 取得 session 後會呼叫 `getUser()` 驗證，不憑本機快取直接開放保護畫面。
 - AuthSession 管理 checking／signed-out／signed-in／error。狀態是 readonly discriminated union：signed-in 必有身分，error 必有錯誤代碼。
-- Domain 的 `isIdentityExpired(identity, nowMs)` 只判斷邊界；系統時間與延後執行由注入的 AuthClock 提供。到期、回前景、取得焦點等時機會重新驗證。
+- Domain 的 `isIdentityExpired(identity, nowMs)` 只判斷邊界；系統時間與延後執行由注入的 AuthClock 提供。登入到期時一定重新驗證。回前景、取得焦點時也會驗證，但已登入且瀏覽器回報斷線時略過該次焦點檢查，讓未到期的工作區可繼續編輯。Auth 失效事件仍會關閉工作區。
 - `getSnapshot`／`subscribe` 提供狀態；Presentation 使用 `useSyncExternalStore` 訂閱。`start()` 回傳清理函式，useAuth 負責清除訂閱與瀏覽器事件。
 - 登出、帳戶切換及重新檢查時清理帳戶快取；過時回應不得恢復舊身分或資料。修改非同步流程時保留 generation／intent 的競態保護。
 - Auth 事件通知為同步 callback，Adapter 不等待呼叫端；需要再呼叫 Auth 時透過 defer 排到 callback 之外。
@@ -202,6 +202,10 @@ sequenceDiagram
 [版本選擇](../apps/web/src/presentation/notes/ConflictPanel.tsx) 使用唯讀編輯器並列本機草稿及伺服器版本。衝突尚未解決時停止自動寫入，取消只收合比較區。保留本機時以使用者已檢視的伺服器版本作為條件更新，採用伺服器內容時重新讀取並比對版本。決定期間版本變動時再次比較，不自動覆寫。
 
 切換主題時，[TopicNotes](../apps/web/src/presentation/notes/TopicNote.tsx) 僅保留目前主題與仍有未存內容的編輯器。帳號切換會卸載整個主題清單，清單內每個主題 ID 對應獨立的編輯器、計時器與版本。背景儲存失敗時可依主題名稱重試，成功後卸載非作用中的編輯器，下次開啟重新讀取伺服器內容。
+
+[本機草稿](../apps/web/src/presentation/notes/local-drafts.ts) 以登入帳號與主題 ID 分隔，每次編輯在 localStorage 保留一份最新文件和起始版本。復原時沿用原版本，遇到其他裝置更新仍須選擇版本。斷線時停止自動送出，恢復連線後由使用者手動重試。重開後提示復原或捨棄，伺服器確認後才清除對應快照。儲存空間被封鎖或不足時顯示警告，僅能保留記憶體內容。帳號隔離適用於應用畫面，同一瀏覽器設定檔的本機資料未加密，使用共用電腦時應分開瀏覽器設定檔。
+
+[登出保護](../apps/web/src/presentation/notes/use-guarded-sign-out.ts) 涵蓋正在編輯、背景與重開後尚未選取的主題。取消登出或重試失敗保留登入及未儲存的快照。只有全部儲存成功或明確捨棄才主動登出。
 
 ## 後續功能怎麼接進來
 

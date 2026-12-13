@@ -8,7 +8,12 @@ export function useAuth() {
   useEffect(() => session.start(), [session]);
   useEffect(() => {
     const check = () => {
-      if (document.visibilityState === "visible") {
+      // Keep an already verified workspace editable offline. Auth events and
+      // the session expiry timer remain authoritative while disconnected.
+      if (
+        document.visibilityState === "visible" &&
+        (navigator.onLine || session.getSnapshot().status !== "signed-in")
+      ) {
         void session.check();
       }
     };

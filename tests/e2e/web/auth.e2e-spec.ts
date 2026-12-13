@@ -481,6 +481,223 @@ test("conflict keeps both drafts, rechecks both choices and reopens the selected
   ).toEqual({ version: 5 });
 });
 
+test("logout pauses a pending timer and waits for edits made during a slow write", async ({
+  page,
+}) => {
+  const name = "登出等待";
+  await admin.from("topics").insert({ owner_id: userId, name }).throwOnError();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  await button(name).click();
+  await editor.click();
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const writes: number[] = [];
+  await page.route("**/rpc/save_topic_note**", async (route) => {
+    writes.push(route.request().postDataJSON().p_expected_version);
+    if (writes.length === 1) {
+      await gate;
+    }
+    await route.continue();
+  });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 3000);
+  await page.keyboard.insertText("第一版");
+  await button("登出").click();
+  await page.clock.runFor(1200);
+  expect(writes).toEqual([]);
+  await button("取消登出").click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("取消後續寫");
+  await page.clock.runFor(999);
+  expect(writes).toEqual([]);
+  await page.clock.runFor(1);
+  await expect.poll(() => writes).toEqual([0]);
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("最終版");
+  await button("登出").click();
+  await button("重試並登出").click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "儲存中…" })).toBeDisabled();
+  await page.clock.resume();
+  release();
+  await expect(button("登入")).toBeVisible();
+  expect(writes).toEqual([0, 1]);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  await button(name).click();
+  await expect(editor).toHaveText("最終版");
+});
+
+test("offline edits survive reload, require a manual retry and keep the original revision", async ({
+  page,
+  context,
+}) => {
+  const name = "斷線復原";
+  const { data: topic } = await admin
+    .from("topics")
+    .insert({ owner_id: userId, name })
+    .select("id")
+    .single()
+    .throwOnError();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  await button(name).click();
+  await editor.click();
+  const writes: number[] = [];
+  await page.route("**/rpc/save_topic_note**", (route) => {
+    writes.push(route.request().postDataJSON().p_expected_version);
+    return route.continue();
+  });
+  await page.clock.install();
+  await context.setOffline(true);
+  await expect(page.getByText(/已離線，可繼續/)).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.keyboard.insertText("離線第一段");
+  await page.keyboard.insertText("追加");
+  await page.clock.runFor(1600);
+  await context.setOffline(false);
+  await expect(page.getByText(/草稿尚未儲存，請手動重試/)).toBeVisible();
+  await page.clock.runFor(1500);
+  await expect(editor).toHaveText("離線第一段追加");
+  expect(writes).toEqual([]);
+  const remote = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await remote.auth.signInWithPassword({ email, password });
+  await remote
+    .rpc("save_topic_note", {
+      p_topic_id: topic.id,
+      p_expected_version: 0,
+      p_document: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            attrs: { id: randomUUID() },
+            content: [{ type: "text", text: "另一台已儲存" }],
+          },
+        ],
+      },
+    })
+    .throwOnError();
+  await page.reload();
+  await button(name).click();
+  await button("復原草稿").click();
+  await expect(editor).toHaveText("離線第一段追加");
+  await page.clock.runFor(1500);
+  expect(writes).toEqual([]);
+  await button("重試儲存").click();
+  await expect(page.getByRole("document", { name: "本機草稿" })).toHaveText("離線第一段追加");
+  await expect(page.getByRole("document", { name: /伺服器版本/ })).toHaveText("另一台已儲存");
+  expect(writes).toEqual([0]);
+  await button("登出").click();
+  await button("重試並登出").click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  await button("捨棄並登出").click();
+  await expect(button("登入")).toBeVisible();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  await button(name).click();
+  await expect(editor).toHaveText("另一台已儲存");
+});
+
+test("logout protects failed drafts across accounts and retries active and unopened topics", async ({
+  page,
+  browser,
+}) => {
+  const names = ["未開啟的草稿", "已開啟的草稿"] as const;
+  await admin
+    .from("topics")
+    .insert(names.map((name) => ({ owner_id: userId, name })))
+    .throwOnError();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const editor = page.getByRole("textbox", { name: "主題筆記" });
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  const route = "**/rpc/save_topic_note**";
+  await page.route(route, (request) =>
+    request.fulfill({ status: 403, json: { message: "denied" } }),
+  );
+  for (const name of names) {
+    await button(name).click();
+    await editor.click();
+    await page.keyboard.insertText("私人：" + name);
+    await button("儲存筆記").click();
+    await expect(button("重試儲存")).toBeVisible();
+  }
+  const { origins } = await page.context().storageState();
+  const secondEmail = "other-" + randomUUID() + "@example.invalid";
+  const { data, error } = await admin.auth.admin.createUser({
+    email: secondEmail,
+    password,
+    email_confirm: true,
+  });
+  if (error) {
+    throw error;
+  }
+  const other = await browser.newContext({
+    storageState: {
+      cookies: [],
+      origins: origins.map((origin) => ({
+        ...origin,
+        localStorage: origin.localStorage.filter((item) => item.name.startsWith("schedule:note:")),
+      })),
+    },
+  });
+  try {
+    const otherPage = await other.newPage();
+    await otherPage.goto("http://127.0.0.1:4173/");
+    await otherPage.getByLabel("Email").fill(secondEmail);
+    await otherPage.getByLabel("密碼", { exact: true }).fill(password);
+    await otherPage.getByRole("button", { name: "登入", exact: true }).click();
+    await expect(otherPage.getByText("尚無主題")).toBeVisible();
+    await expect(otherPage.getByText(/私人：/)).toHaveCount(0);
+    await otherPage.getByRole("button", { name: "登出", exact: true }).click();
+    await expect(otherPage.getByRole("button", { name: "登入", exact: true })).toBeVisible();
+  } finally {
+    await other.close();
+    await admin.auth.admin.deleteUser(data.user.id);
+  }
+  await page.reload();
+  await button(names[1]).click();
+  await button("復原草稿").click();
+  await expect(editor).toHaveText("私人：" + names[1]);
+  await button("登出").click();
+  await button("取消登出").click();
+  await expect(editor).toHaveText("私人：" + names[1]);
+  await button("登出").click();
+  await button("重試並登出").click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  await button("取消登出").click();
+  await expect(editor).toHaveText("私人：" + names[1]);
+  await page.unroute(route);
+  await button("登出").click();
+  await button("重試並登出").click();
+  await expect(button("登入")).toBeVisible();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("密碼", { exact: true }).fill(password);
+  await button("登入").click();
+  for (const name of names) {
+    await button(name).click();
+    await expect(editor).toHaveText("私人：" + name);
+  }
+});
+
 test("rename in place, preserve order and switch only after success", async ({ page }) => {
   const { data, error } = await admin
     .from("topics")
