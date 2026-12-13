@@ -1,7 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
 import { z } from "zod";
 
-const text = z.strictObject({ type: z.literal("text"), text: z.string().min(1) });
+import { text } from "./note-text";
+
 const id = z.uuid();
 const paragraph = z.strictObject({
   type: z.literal("paragraph"),

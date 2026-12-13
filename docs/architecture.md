@@ -193,6 +193,8 @@ sequenceDiagram
 
 [NoteEditor](../apps/web/src/presentation/notes/NoteEditor.tsx) 在開啟筆記時先用 [文件契約](../apps/web/src/presentation/notes/note-document.ts) 檢查節點、屬性與 ID 唯一性。未知格式會停止編輯，以免舊版介面忽略節點後覆寫原稿。擴充區塊時須一併更新編輯器擴充套件、ID 適用類型、讀取契約與重開測試。區塊 ID 只在單份文件內識別內容，資料庫仍以整份筆記檢查版本。手機端需要另行驗證編輯介面與文件相容性。
 
+[文字格式](../apps/web/src/presentation/notes/note-text.ts) 只接受粗體、斜體與不含帳密的絕對 HTTP／HTTPS 連結，開啟外部頁面時隔離來源視窗。貼上 HTML 時先放進不載入資源的 template，再用白名單重建文字、格式和清單屬性，不傳入原始 HTML、圖片、附件或事件處理程式。直接提交的 JSON 重開時仍須通過文件契約。
+
 [筆記草稿](../apps/web/src/presentation/notes/use-topic-note.ts) 在最後一次編輯後一秒送出，手動儲存會取消計時。每次只送一份快照，寫入期間的新編輯等伺服器確認前次版本後再送出。失敗時保留目前編輯器內容供重試，只有最新快照收到確認才顯示已儲存。
 
 切換主題時，[TopicNotes](../apps/web/src/presentation/notes/TopicNote.tsx) 僅保留目前主題與仍有未存內容的編輯器。帳號切換會卸載整個主題清單，清單內每個主題 ID 對應獨立的編輯器、計時器與版本。背景儲存失敗時可依主題名稱重試，成功後卸載非作用中的編輯器，下次開啟重新讀取伺服器內容。

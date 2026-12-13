@@ -10,7 +10,10 @@ import { useState } from "react";
 
 import { blockExtensions } from "./block-extensions";
 import { BlockToolbar } from "./BlockToolbar";
+import { FormatMenu } from "./FormatMenu";
 import { noteDocument } from "./note-document";
+import { inlineFormatting } from "./note-format";
+import { cleanPaste } from "./note-paste";
 
 const extensions = [
   Document,
@@ -19,6 +22,7 @@ const extensions = [
   ...blockExtensions,
   UniqueID.configure({ types: "all" }),
   Placeholder.configure({ placeholder: "點一下，開始寫筆記…" }),
+  ...inlineFormatting,
 ];
 
 type NoteEditorProps = {
@@ -75,6 +79,14 @@ function EditableNote({
         },
         paste(view, event) {
           event.preventDefault();
+          const html = event.clipboardData?.getData("text/html");
+          if (html) {
+            const cleaned = cleanPaste(html);
+            if (cleaned) {
+              view.pasteHTML(cleaned, event);
+            }
+            return true;
+          }
           const value = event.clipboardData?.getData("text/plain");
           if (value) {
             view.pasteText(value, event);
@@ -90,6 +102,7 @@ function EditableNote({
   });
   return (
     <>
+      {editor && <FormatMenu editor={editor} />}
       {editor && <BlockToolbar editor={editor} />}
       <EditorContent
         editor={editor}
