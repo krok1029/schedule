@@ -514,7 +514,11 @@ test("logout pauses a pending timer and waits for edits made during a slow write
   await page.clock.runFor(1200);
   expect(writes).toEqual([]);
   await button("取消登出").click();
-  await button("重試儲存").click();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText("取消後續寫");
+  await page.clock.runFor(999);
+  expect(writes).toEqual([]);
+  await page.clock.runFor(1);
   await expect.poll(() => writes).toEqual([0]);
   await editor.press("ControlOrMeta+a");
   await page.keyboard.insertText("最終版");

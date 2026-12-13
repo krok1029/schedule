@@ -33,6 +33,7 @@ export function useNoteDraft(topicId: string, initialVersion: number) {
   const [persistent, setPersistent] = useState(true);
   const [online, setOnline] = useState(navigator.onLine);
   const manual = useRef(!!recovery);
+  const paused = useRef(false);
   const version = useRef(recovery?.version ?? initialVersion);
   const draft = useRef<unknown>(recovery?.document ?? null);
   const saving = useRef<Promise<void> | null>(null);
@@ -65,7 +66,7 @@ export function useNoteDraft(topicId: string, initialVersion: number) {
       save: () => save(),
       pause() {
         if (draft.current) {
-          manual.current = true;
+          paused.current = true;
           cancelTimer();
           setStatus((current) => (current === "dirty" ? "manual" : current));
         }
@@ -103,6 +104,9 @@ export function useNoteDraft(topicId: string, initialVersion: number) {
 
   function change(document: unknown) {
     cancelTimer();
+    // Editing after cancelling sign-out can resume the normal debounce.
+    // A disconnected or failed draft still requires explicit retry.
+    paused.current = false;
     draft.current = document;
     setPersistent(drafts.put(topicId, document, version.current));
     if (blocked.current) {
@@ -147,6 +151,7 @@ export function useNoteDraft(topicId: string, initialVersion: number) {
     if (!draft.current || (blocked.current && !choice) || !navigator.onLine) {
       return;
     }
+    paused.current = false;
     manual.current = false;
     if (saving.current) {
       return saving.current;
@@ -169,6 +174,7 @@ export function useNoteDraft(topicId: string, initialVersion: number) {
       navigator.onLine &&
       !blocked.current &&
       !manual.current &&
+      !paused.current &&
       timer.current === undefined &&
       drafts.get(topicId)
     ) {
@@ -231,7 +237,7 @@ export function useNoteDraft(topicId: string, initialVersion: number) {
     } else if (draft.current && drafts.get(topicId)) {
       // Preserve the confirmed base for a newer edit, even if it was made offline.
       setPersistent(drafts.put(topicId, draft.current, version.current));
-      setStatus(manual.current ? "manual" : "dirty");
+      setStatus(manual.current || paused.current ? "manual" : "dirty");
     }
   }
   return { status, change, save, conflict, replacement, restore, discard, online, persistent };
