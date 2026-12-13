@@ -15,7 +15,7 @@ export class LocalDrafts {
   private readonly prefix: string;
   private readonly snapshots = new Map<string, Snapshot>();
   private readonly storage?: DraftStorage;
-  readonly editors = new Map<string, () => Promise<void>>();
+  readonly editors = new Map<string, { pause: () => void; save: () => Promise<void> }>();
   constructor(ownerId: string, getStorage: () => DraftStorage = () => window.localStorage) {
     this.prefix = "schedule:note:" + ownerId + ":";
     try {

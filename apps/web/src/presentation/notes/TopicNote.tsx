@@ -76,23 +76,43 @@ function Draft({
   initialDocument: unknown;
   version: number;
 }) {
-  const { status, change, save, conflict, replacement } = useNoteDraft(topicId, version);
+  const { status, change, save, conflict, replacement, restore, discard, online, persistent } =
+    useNoteDraft(topicId, version);
   const pending = status !== "idle" && status !== "saved";
   useLayoutEffect(() => {
     track(topicId, pending);
   }, [track, topicId, pending]);
 
+  if (status === "recover") {
+    return backgroundName === null ? (
+      <div className="my-4 rounded-lg bg-amber-50 p-4">
+        <p>這個主題有未儲存的本機草稿。要復原嗎？</p>
+        <button type="button" className="mt-3 mr-4 underline" onClick={restore}>
+          復原草稿
+        </button>
+        <button type="button" className="underline" onClick={discard}>
+          捨棄草稿
+        </button>
+      </div>
+    ) : null;
+  }
   return (
     <>
-      {backgroundName !== null && status === "failed" && (
+      {backgroundName !== null && (status === "failed" || status === "manual") && (
         <div
           role="alert"
           className="mb-3 w-full rounded-lg bg-red-50 p-3 text-sm break-all text-red-800"
         >
-          「{backgroundName}」筆記儲存失敗
+          「{backgroundName}」
+          {status === "failed"
+            ? "筆記儲存失敗"
+            : online
+              ? "筆記尚未儲存，請手動重試"
+              : "離線編輯中"}
           <button
             type="button"
             className="ml-2 underline"
+            disabled={!online}
             aria-label={`重試儲存「${backgroundName}」`}
             onClick={() => void save()}
           >
@@ -113,11 +133,18 @@ function Draft({
         aria-label="筆記"
         className="mt-3 w-full min-w-0 text-left"
       >
+        {!persistent && pending && (
+          <p role="alert" className="text-red-700">
+            瀏覽器無法保存本機草稿，請勿關閉或重新整理。
+          </p>
+        )}
+        {!online && <p role="status">已離線，可繼續編輯。連線後請手動重試。</p>}
         <div className="mb-3 flex items-center justify-end gap-3 text-sm">
           <span aria-live="polite">
             {
               {
                 idle: "",
+                manual: online ? "草稿尚未儲存，請手動重試" : "尚未儲存",
                 dirty: "尚未儲存",
                 saving: "儲存中…",
                 saved: "已儲存",
@@ -130,10 +157,12 @@ function Draft({
             <button
               type="button"
               className="rounded-lg bg-emerald-800 px-3 py-2 text-white disabled:opacity-50"
-              disabled={status !== "dirty" && status !== "failed"}
+              disabled={
+                !online || (status !== "dirty" && status !== "failed" && status !== "manual")
+              }
               onClick={() => void save()}
             >
-              {status === "failed" ? "重試儲存" : "儲存筆記"}
+              {status === "failed" || status === "manual" ? "重試儲存" : "儲存筆記"}
             </button>
           )}
         </div>
@@ -142,7 +171,7 @@ function Draft({
         )}
         <div inert={!!conflict && status === "saving"}>
           <NoteEditor
-            key={replacement?.version ?? 0}
+            key={replacement?.version ?? "initial"}
             initialDocument={replacement?.document ?? initialDocument}
             onChange={change}
           />
