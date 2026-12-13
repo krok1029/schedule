@@ -14,6 +14,7 @@ import { FormatMenu } from "./FormatMenu";
 import { noteDocument } from "./note-document";
 import { inlineFormatting } from "./note-format";
 import { cleanPaste } from "./note-paste";
+import { SlashMenu } from "./SlashMenu";
 
 export const extensions = [
   Document,
@@ -57,9 +58,12 @@ function EditableNote({
   content: JSONContent;
   onChange: NoteEditorProps["onChange"];
 }) {
+  const [slash, setSlash] = useState<number | null>(null);
   const editor = useEditor({
     extensions,
-    enableInputRules: false,
+    enableInputRules: ["heading", "bulletList"],
+    onSelectionUpdate: () => setSlash(null),
+    onBlur: () => setSlash(null),
     content,
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
     editorProps: {
@@ -68,6 +72,14 @@ function EditableNote({
         "aria-label": "主題筆記",
         "aria-multiline": "true",
         class: "min-h-60 rounded-lg py-3 leading-7 wrap-anywhere focus-visible:outline-emerald-700",
+      },
+      handleTextInput(view, from, to, text) {
+        if (text !== "/" || from !== to || view.composing) {
+          return false;
+        }
+        view.dispatch(closeHistory(view.state.tr.insertText(text, from, to)).scrollIntoView());
+        setSlash(view.state.selection.from);
+        return true;
       },
       handleDOMEvents: {
         click(view, event) {
@@ -102,6 +114,7 @@ function EditableNote({
   });
   return (
     <>
+      {editor && slash !== null && <SlashMenu editor={editor} position={slash} />}
       {editor && <FormatMenu editor={editor} />}
       {editor && <BlockToolbar editor={editor} />}
       <EditorContent
