@@ -15,7 +15,7 @@ import { noteDocument } from "./note-document";
 import { inlineFormatting } from "./note-format";
 import { cleanPaste } from "./note-paste";
 
-const extensions = [
+export const extensions = [
   Document,
   Paragraph,
   Text,
